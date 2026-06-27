@@ -1,0 +1,21 @@
+-Orden para estudiar :v
+
+1.- Normalización de las tablas (es decir como esta normalizado y como aplica las 3 formas normales) (ver diagrama E-R)
+2.- Aplicaciones del código:
+2.1 DAO.py (es un patron de diseño en el que se toma los datos de la base de datos como objetos para manejar en el programa)
+2.2 DATABASE.py (esto define la conexión a la base de datos con MySQL y el scrip activo, recuerden activar el archivo antes de correr el programa)
+2.3 main.py (esto configura tu entorno virtual, configura que al llamar 
+
+
+3.- estudiar consultas con el notebook (enviar los scripts sql que puse en la carpeta del proyecto)
+
+4.- para ejecutar el programa debe hacerse:
+-instalar el requirements.txt en la terminal
+-tener python y el pip actualizados
+-conectar la base de datos con el archivo iniciarBD.bat (ubicado en: C:\proyecto SO\algo hoy\timon y pumpa\mysql-8.0.46-winx64)
+-en el python, en una terminal poner tu entorno virtual con: (la primera vez esto python -m venv venv)
+-luego esto en la misma terminal: .\venv\Scripts\activate,(estudiar que es un entorno virtual) luego dentro de esta volver a instalar el pip install -r requirements.txt
+-luego de :
+- python -m uvicorn main:app --reload
+- luego poner si queres testear la base de datos: http://127.0.0.1:8000/docs     u la ip que arroje la terminal
+- abrir el index.html si quieres visualizar las tablas en tiempo real
