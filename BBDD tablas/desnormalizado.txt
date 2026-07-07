@@ -1,0 +1,98 @@
+-- TABLA DESNORMALIZADA (TODO EN UNA SOLA TABLA)
+CREATE TABLE proyecto_desnormalizado (
+    -- Proyecto
+    id_proyecto INT,
+    titulo_proyecto VARCHAR(200),
+    descripcion_proyecto TEXT,
+    estado_proyecto VARCHAR(20),
+    fecha_registro DATE,
+
+    -- Tutor (docente)
+    tutor_item VARCHAR(10),
+    tutor_nombre VARCHAR(50),
+    tutor_apellido VARCHAR(50),
+    tutor_especialidad VARCHAR(100),
+
+    -- Facultad y Carrera
+    facultad_nombre VARCHAR(100),
+    facultad_sigla VARCHAR(10),
+    carrera_nombre VARCHAR(100),
+    carrera_sigla VARCHAR(10),
+
+    -- Materia
+    materia_nombre VARCHAR(100),
+    materia_sigla VARCHAR(10),
+
+    -- Gestion
+    gestion_anio INT,
+    gestion_fecha_inicio DATE,
+    gestion_fecha_fin DATE,
+
+    -- Clasificacion
+    clasificacion_nombre VARCHAR(100),
+    clasificacion_descripcion TEXT,
+
+    -- Equipo (repetitivo: varios equipos por proyecto)
+    equipo1_nombre VARCHAR(100),
+    equipo2_nombre VARCHAR(100),
+
+    -- Estudiante (repetitivo: varios por proyecto)
+    est1_registro VARCHAR(10),   est1_nombre VARCHAR(50),
+    est1_apellido VARCHAR(50),  est1_email VARCHAR(100),
+    est2_registro VARCHAR(10),   est2_nombre VARCHAR(50),
+    est2_apellido VARCHAR(50),  est2_email VARCHAR(100),
+    est3_registro VARCHAR(10),   est3_nombre VARCHAR(50),
+    est3_apellido VARCHAR(50),  est3_email VARCHAR(100),
+
+    -- Evaluacion (repetitivo: varias evaluaciones por proyecto)
+    eval1_tipo VARCHAR(20),   eval1_nota DECIMAL(5,2),
+    eval1_fecha DATE,         eval1_obs TEXT,
+    eval2_tipo VARCHAR(20),   eval2_nota DECIMAL(5,2),
+    eval2_fecha DATE,         eval2_obs TEXT,
+    eval3_tipo VARCHAR(20),   eval3_nota DECIMAL(5,2),
+    eval3_fecha DATE,         eval3_obs TEXT,
+
+    -- Jurado (repetitivo: varios por proyecto)
+    jurado1_item VARCHAR(10),  jurado1_nombre VARCHAR(50),
+    jurado1_apellido VARCHAR(50), jurado1_fecha_asignacion DATE,
+    jurado2_item VARCHAR(10),  jurado2_nombre VARCHAR(50),
+    jurado2_apellido VARCHAR(50), jurado2_fecha_asignacion DATE,
+
+    -- Archivo (repetitivo)
+    arch1_nombre VARCHAR(200), arch1_ruta VARCHAR(500),
+    arch1_tipo VARCHAR(50),    arch1_fecha DATETIME,
+    arch2_nombre VARCHAR(200), arch2_ruta VARCHAR(500),
+    arch2_tipo VARCHAR(50),    arch2_fecha DATETIME,
+
+    -- Defensa (repetitivo: un proyecto puede tener varias? no, una sola defensa)
+    defensa_fecha DATE,
+    defensa_hora TIME,
+    defensa_aula VARCHAR(20),
+
+    -- Comentario (repetitivo: varios comentarios por proyecto)
+    com1_docente VARCHAR(50), com1_contenido TEXT,
+    com1_fecha DATETIME,
+    com2_docente VARCHAR(50), com2_contenido TEXT,
+    com2_fecha DATETIME,
+
+    -- User account (del docente/estudiante)
+    user_username VARCHAR(50),
+    user_password VARCHAR(255),
+    user_tipo VARCHAR(50),
+
+    -- Alerta (repetitivo)
+    alerta1_mensaje VARCHAR(300), alerta1_leido BOOLEAN,
+    alerta1_fecha DATETIME,
+
+    -- Configuracion (repetitivo)
+    config1_clave VARCHAR(50), config1_valor VARCHAR(200),
+    config2_clave VARCHAR(50), config2_valor VARCHAR(200),
+
+    -- Auditoria (repetitivo)
+    audit1_tabla VARCHAR(50), audit1_accion VARCHAR(20),
+    audit1_fecha DATETIME,
+
+    -- Historial accion (repetitivo)
+    hist1_accion VARCHAR(100), hist1_fecha DATETIME,
+    hist2_accion VARCHAR(100), hist2_fecha DATETIME
+);

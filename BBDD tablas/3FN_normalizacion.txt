@@ -1,0 +1,281 @@
+-- TABLA DESNORMALIZADA (ANTES DE 1FN)
+CREATE TABLE proyecto_desnormalizado (
+    id_proyecto INT,
+    titulo_proyecto VARCHAR(200),
+    descripcion_proyecto TEXT,
+    estado_proyecto VARCHAR(20),
+    fecha_registro DATE,
+    tutor_item VARCHAR(10),
+    tutor_nombre VARCHAR(50),
+    tutor_apellido VARCHAR(50),
+    tutor_especialidad VARCHAR(100),
+    facultad_nombre VARCHAR(100),
+    facultad_sigla VARCHAR(10),
+    carrera_nombre VARCHAR(100),
+    carrera_sigla VARCHAR(10),
+    materia_nombre VARCHAR(100),
+    materia_sigla VARCHAR(10),
+    gestion_anio INT,
+    gestion_fecha_inicio DATE,
+    gestion_fecha_fin DATE,
+    clasificacion_nombre VARCHAR(100),
+    clasificacion_descripcion TEXT,
+    equipo1_nombre VARCHAR(100),
+    equipo2_nombre VARCHAR(100),
+    est1_registro VARCHAR(10),   est1_nombre VARCHAR(50),
+    est1_apellido VARCHAR(50),  est1_email VARCHAR(100),
+    est2_registro VARCHAR(10),   est2_nombre VARCHAR(50),
+    est2_apellido VARCHAR(50),  est2_email VARCHAR(100),
+    est3_registro VARCHAR(10),   est3_nombre VARCHAR(50),
+    est3_apellido VARCHAR(50),  est3_email VARCHAR(100),
+    eval1_tipo VARCHAR(20),   eval1_nota DECIMAL(5,2),
+    eval1_fecha DATE,         eval1_obs TEXT,
+    eval2_tipo VARCHAR(20),   eval2_nota DECIMAL(5,2),
+    eval2_fecha DATE,         eval2_obs TEXT,
+    eval3_tipo VARCHAR(20),   eval3_nota DECIMAL(5,2),
+    eval3_fecha DATE,         eval3_obs TEXT,
+    jurado1_item VARCHAR(10),  jurado1_nombre VARCHAR(50),
+    jurado1_apellido VARCHAR(50), jurado1_fecha_asignacion DATE,
+    jurado2_item VARCHAR(10),  jurado2_nombre VARCHAR(50),
+    jurado2_apellido VARCHAR(50), jurado2_fecha_asignacion DATE,
+    arch1_nombre VARCHAR(200), arch1_ruta VARCHAR(500),
+    arch1_tipo VARCHAR(50),    arch1_fecha DATETIME,
+    arch2_nombre VARCHAR(200), arch2_ruta VARCHAR(500),
+    arch2_tipo VARCHAR(50),    arch2_fecha DATETIME,
+    defensa_fecha DATE,
+    defensa_hora TIME,
+    defensa_aula VARCHAR(20),
+    com1_docente VARCHAR(50), com1_contenido TEXT,
+    com1_fecha DATETIME,
+    com2_docente VARCHAR(50), com2_contenido TEXT,
+    com2_fecha DATETIME,
+    user_username VARCHAR(50),
+    user_password VARCHAR(255),
+    user_tipo VARCHAR(50),
+    alerta1_mensaje VARCHAR(300), alerta1_leido BOOLEAN,
+    alerta1_fecha DATETIME,
+    config1_clave VARCHAR(50), config1_valor VARCHAR(200),
+    config2_clave VARCHAR(50), config2_valor VARCHAR(200),
+    audit1_tabla VARCHAR(50), audit1_accion VARCHAR(20),
+    audit1_fecha DATETIME,
+    hist1_accion VARCHAR(100), hist1_fecha DATETIME,
+    hist2_accion VARCHAR(100), hist2_fecha DATETIME
+);
+
+-- TABLAS DESPUES DE 3FN
+-- Se eliminan dependencias transitivas:
+-- proyecto_2fn tenia facultad_nombre, carrera_nombre, materia_nombre,
+-- gestion_anio, clasificacion_nombre, defensa_fecha, user_username
+-- que dependian de otras entidades, no directamente de id_proyecto
+-- comentario_2fn tenia docente_nombre que depende del docente
+-- alerta_2fn, auditoria_2fn, historial_accion_2fn tenian user_username
+
+CREATE TABLE facultad_3fn (
+    id_facultad INT AUTO_INCREMENT PRIMARY KEY,
+    nombre VARCHAR(100) NOT NULL UNIQUE,
+    sigla VARCHAR(10) NOT NULL UNIQUE
+);
+
+CREATE TABLE carrera_3fn (
+    id_carrera INT AUTO_INCREMENT PRIMARY KEY,
+    nombre VARCHAR(100) NOT NULL,
+    sigla VARCHAR(10) NOT NULL,
+    id_facultad INT NOT NULL,
+    CONSTRAINT fk_carrera_facultad FOREIGN KEY (id_facultad)
+        REFERENCES facultad_3fn(id_facultad)
+);
+
+CREATE TABLE materia_3fn (
+    id_materia INT AUTO_INCREMENT PRIMARY KEY,
+    nombre VARCHAR(100) NOT NULL,
+    sigla VARCHAR(10) NOT NULL UNIQUE,
+    id_carrera INT NOT NULL,
+    CONSTRAINT fk_materia_carrera FOREIGN KEY (id_carrera)
+        REFERENCES carrera_3fn(id_carrera)
+);
+
+CREATE TABLE gestion_3fn (
+    id_gestion INT AUTO_INCREMENT PRIMARY KEY,
+    anio INT NOT NULL UNIQUE,
+    fecha_inicio DATE NOT NULL,
+    fecha_fin DATE NOT NULL,
+    activo BOOLEAN NOT NULL DEFAULT FALSE
+);
+
+CREATE TABLE clasificacion_3fn (
+    id_clasificacion INT AUTO_INCREMENT PRIMARY KEY,
+    nombre VARCHAR(100) NOT NULL UNIQUE,
+    descripcion TEXT
+);
+
+CREATE TABLE tipo_usuario_3fn (
+    id_tipo_usuario INT AUTO_INCREMENT PRIMARY KEY,
+    nombre VARCHAR(50) NOT NULL UNIQUE
+);
+
+CREATE TABLE user_account_3fn (
+    id_user_account INT AUTO_INCREMENT PRIMARY KEY,
+    username VARCHAR(50) NOT NULL UNIQUE,
+    password_hash VARCHAR(255) NOT NULL,
+    email VARCHAR(100) NOT NULL UNIQUE,
+    id_tipo_usuario INT NOT NULL,
+    activo BOOLEAN NOT NULL DEFAULT TRUE,
+    CONSTRAINT fk_user_tipo FOREIGN KEY (id_tipo_usuario)
+        REFERENCES tipo_usuario_3fn(id_tipo_usuario)
+);
+
+CREATE TABLE docente_3fn (
+    id_docente INT AUTO_INCREMENT PRIMARY KEY,
+    item VARCHAR(10) NOT NULL UNIQUE,
+    nombre VARCHAR(50) NOT NULL,
+    apellido VARCHAR(50) NOT NULL,
+    especialidad VARCHAR(100) NOT NULL,
+    id_user_account INT UNIQUE,
+    CONSTRAINT fk_docente_user FOREIGN KEY (id_user_account)
+        REFERENCES user_account_3fn(id_user_account)
+);
+
+CREATE TABLE proyecto_3fn (
+    id_proyecto INT AUTO_INCREMENT PRIMARY KEY,
+    titulo VARCHAR(200) NOT NULL,
+    descripcion TEXT,
+    id_tutor INT NOT NULL,
+    estado VARCHAR(20) NOT NULL DEFAULT 'Propuesta',
+    fecha_registro DATE NOT NULL,
+    id_materia INT,
+    id_gestion INT NOT NULL,
+    id_clasificacion INT,
+    CONSTRAINT fk_proyecto_tutor FOREIGN KEY (id_tutor)
+        REFERENCES docente_3fn(id_docente),
+    CONSTRAINT fk_proyecto_materia FOREIGN KEY (id_materia)
+        REFERENCES materia_3fn(id_materia),
+    CONSTRAINT fk_proyecto_gestion FOREIGN KEY (id_gestion)
+        REFERENCES gestion_3fn(id_gestion),
+    CONSTRAINT fk_proyecto_clasificacion FOREIGN KEY (id_clasificacion)
+        REFERENCES clasificacion_3fn(id_clasificacion)
+);
+
+CREATE TABLE defensa_3fn (
+    id_defensa INT AUTO_INCREMENT PRIMARY KEY,
+    id_proyecto INT NOT NULL,
+    fecha DATE NOT NULL,
+    hora TIME NOT NULL,
+    aula VARCHAR(20) NOT NULL,
+    CONSTRAINT fk_defensa_proyecto FOREIGN KEY (id_proyecto)
+        REFERENCES proyecto_3fn(id_proyecto)
+);
+
+CREATE TABLE equipo_3fn (
+    id_equipo INT AUTO_INCREMENT PRIMARY KEY,
+    id_proyecto INT NOT NULL,
+    nombre VARCHAR(100) NOT NULL,
+    CONSTRAINT fk_equipo_proyecto FOREIGN KEY (id_proyecto)
+        REFERENCES proyecto_3fn(id_proyecto)
+);
+
+CREATE TABLE estudiante_3fn (
+    id_estudiante INT AUTO_INCREMENT PRIMARY KEY,
+    registro VARCHAR(10) NOT NULL UNIQUE,
+    nombre VARCHAR(50) NOT NULL,
+    apellido VARCHAR(50) NOT NULL,
+    email VARCHAR(100) NOT NULL UNIQUE,
+    id_proyecto INT,
+    id_carrera INT NOT NULL,
+    id_equipo INT,
+    id_user_account INT UNIQUE,
+    CONSTRAINT fk_estudiante_proyecto FOREIGN KEY (id_proyecto)
+        REFERENCES proyecto_3fn(id_proyecto),
+    CONSTRAINT fk_estudiante_carrera FOREIGN KEY (id_carrera)
+        REFERENCES carrera_3fn(id_carrera),
+    CONSTRAINT fk_estudiante_equipo FOREIGN KEY (id_equipo)
+        REFERENCES equipo_3fn(id_equipo),
+    CONSTRAINT fk_estudiante_user FOREIGN KEY (id_user_account)
+        REFERENCES user_account_3fn(id_user_account)
+);
+
+CREATE TABLE historial_evaluacion_3fn (
+    id_evaluacion INT AUTO_INCREMENT PRIMARY KEY,
+    id_proyecto INT NOT NULL,
+    tipo_evaluacion VARCHAR(20) NOT NULL,
+    nota DECIMAL(5,2) NOT NULL,
+    fecha_evaluacion DATE NOT NULL,
+    observaciones TEXT,
+    CONSTRAINT fk_evaluacion_proyecto FOREIGN KEY (id_proyecto)
+        REFERENCES proyecto_3fn(id_proyecto)
+);
+
+CREATE TABLE proyecto_jurado_3fn (
+    id_proyecto INT NOT NULL,
+    id_docente INT NOT NULL,
+    fecha_asignacion DATE NOT NULL,
+    PRIMARY KEY (id_proyecto, id_docente),
+    CONSTRAINT fk_pj_proyecto FOREIGN KEY (id_proyecto)
+        REFERENCES proyecto_3fn(id_proyecto),
+    CONSTRAINT fk_pj_docente FOREIGN KEY (id_docente)
+        REFERENCES docente_3fn(id_docente)
+);
+
+CREATE TABLE archivo_3fn (
+    id_archivo INT AUTO_INCREMENT PRIMARY KEY,
+    id_proyecto INT NOT NULL,
+    nombre_archivo VARCHAR(200) NOT NULL,
+    ruta VARCHAR(500) NOT NULL,
+    tipo VARCHAR(50) NOT NULL,
+    fecha_subida DATETIME NOT NULL,
+    CONSTRAINT fk_archivo_proyecto FOREIGN KEY (id_proyecto)
+        REFERENCES proyecto_3fn(id_proyecto)
+);
+
+CREATE TABLE comentario_3fn (
+    id_comentario INT AUTO_INCREMENT PRIMARY KEY,
+    id_proyecto INT NOT NULL,
+    id_docente INT NOT NULL,
+    contenido TEXT NOT NULL,
+    fecha DATETIME NOT NULL,
+    CONSTRAINT fk_comentario_proyecto FOREIGN KEY (id_proyecto)
+        REFERENCES proyecto_3fn(id_proyecto),
+    CONSTRAINT fk_comentario_docente FOREIGN KEY (id_docente)
+        REFERENCES docente_3fn(id_docente)
+);
+
+CREATE TABLE alerta_3fn (
+    id_alerta INT AUTO_INCREMENT PRIMARY KEY,
+    id_user_account INT NOT NULL,
+    mensaje VARCHAR(300) NOT NULL,
+    leido BOOLEAN NOT NULL DEFAULT FALSE,
+    fecha DATETIME NOT NULL,
+    CONSTRAINT fk_alerta_user FOREIGN KEY (id_user_account)
+        REFERENCES user_account_3fn(id_user_account)
+);
+
+CREATE TABLE configuracion_3fn (
+    id_configuracion INT AUTO_INCREMENT PRIMARY KEY,
+    clave VARCHAR(50) NOT NULL UNIQUE,
+    valor VARCHAR(200) NOT NULL,
+    descripcion TEXT
+);
+
+CREATE TABLE auditoria_3fn (
+    id_auditoria INT AUTO_INCREMENT PRIMARY KEY,
+    id_user_account INT,
+    tabla_afectada VARCHAR(50) NOT NULL,
+    id_registro INT,
+    accion VARCHAR(20) NOT NULL,
+    fecha DATETIME NOT NULL,
+    detalle TEXT,
+    CONSTRAINT fk_auditoria_user FOREIGN KEY (id_user_account)
+        REFERENCES user_account_3fn(id_user_account)
+);
+
+CREATE TABLE historial_accion_3fn (
+    id_historial INT AUTO_INCREMENT PRIMARY KEY,
+    id_proyecto INT,
+    id_user_account INT,
+    accion VARCHAR(100) NOT NULL,
+    fecha DATETIME NOT NULL,
+    ip_address VARCHAR(45),
+    CONSTRAINT fk_historial_proyecto FOREIGN KEY (id_proyecto)
+        REFERENCES proyecto_3fn(id_proyecto),
+    CONSTRAINT fk_historial_user FOREIGN KEY (id_user_account)
+        REFERENCES user_account_3fn(id_user_account)
+);

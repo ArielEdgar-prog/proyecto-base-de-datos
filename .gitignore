@@ -1,0 +1,10 @@
+mysql-8.0.46-winx64/
+venv/
+__pycache__/
+*.pyc
+*.pdb
+*.exe
+*.dll
+*.lib
+*.pdb
+data/

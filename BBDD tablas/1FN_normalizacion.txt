@@ -1,0 +1,184 @@
+-- TABLA DESNORMALIZADA (ANTES DE 1FN)
+CREATE TABLE proyecto_desnormalizado (
+    id_proyecto INT,
+    titulo_proyecto VARCHAR(200),
+    descripcion_proyecto TEXT,
+    estado_proyecto VARCHAR(20),
+    fecha_registro DATE,
+    tutor_item VARCHAR(10),
+    tutor_nombre VARCHAR(50),
+    tutor_apellido VARCHAR(50),
+    tutor_especialidad VARCHAR(100),
+    facultad_nombre VARCHAR(100),
+    facultad_sigla VARCHAR(10),
+    carrera_nombre VARCHAR(100),
+    carrera_sigla VARCHAR(10),
+    materia_nombre VARCHAR(100),
+    materia_sigla VARCHAR(10),
+    gestion_anio INT,
+    gestion_fecha_inicio DATE,
+    gestion_fecha_fin DATE,
+    clasificacion_nombre VARCHAR(100),
+    clasificacion_descripcion TEXT,
+    equipo1_nombre VARCHAR(100),
+    equipo2_nombre VARCHAR(100),
+    est1_registro VARCHAR(10),   est1_nombre VARCHAR(50),
+    est1_apellido VARCHAR(50),  est1_email VARCHAR(100),
+    est2_registro VARCHAR(10),   est2_nombre VARCHAR(50),
+    est2_apellido VARCHAR(50),  est2_email VARCHAR(100),
+    est3_registro VARCHAR(10),   est3_nombre VARCHAR(50),
+    est3_apellido VARCHAR(50),  est3_email VARCHAR(100),
+    eval1_tipo VARCHAR(20),   eval1_nota DECIMAL(5,2),
+    eval1_fecha DATE,         eval1_obs TEXT,
+    eval2_tipo VARCHAR(20),   eval2_nota DECIMAL(5,2),
+    eval2_fecha DATE,         eval2_obs TEXT,
+    eval3_tipo VARCHAR(20),   eval3_nota DECIMAL(5,2),
+    eval3_fecha DATE,         eval3_obs TEXT,
+    jurado1_item VARCHAR(10),  jurado1_nombre VARCHAR(50),
+    jurado1_apellido VARCHAR(50), jurado1_fecha_asignacion DATE,
+    jurado2_item VARCHAR(10),  jurado2_nombre VARCHAR(50),
+    jurado2_apellido VARCHAR(50), jurado2_fecha_asignacion DATE,
+    arch1_nombre VARCHAR(200), arch1_ruta VARCHAR(500),
+    arch1_tipo VARCHAR(50),    arch1_fecha DATETIME,
+    arch2_nombre VARCHAR(200), arch2_ruta VARCHAR(500),
+    arch2_tipo VARCHAR(50),    arch2_fecha DATETIME,
+    defensa_fecha DATE,
+    defensa_hora TIME,
+    defensa_aula VARCHAR(20),
+    com1_docente VARCHAR(50), com1_contenido TEXT,
+    com1_fecha DATETIME,
+    com2_docente VARCHAR(50), com2_contenido TEXT,
+    com2_fecha DATETIME,
+    user_username VARCHAR(50),
+    user_password VARCHAR(255),
+    user_tipo VARCHAR(50),
+    alerta1_mensaje VARCHAR(300), alerta1_leido BOOLEAN,
+    alerta1_fecha DATETIME,
+    config1_clave VARCHAR(50), config1_valor VARCHAR(200),
+    config2_clave VARCHAR(50), config2_valor VARCHAR(200),
+    audit1_tabla VARCHAR(50), audit1_accion VARCHAR(20),
+    audit1_fecha DATETIME,
+    hist1_accion VARCHAR(100), hist1_fecha DATETIME,
+    hist2_accion VARCHAR(100), hist2_fecha DATETIME
+);
+
+-- TABLAS DESPUES DE 1FN
+-- Grupos repetitivos -> tablas separadas
+-- Columnas atomicas
+-- PK definidas
+
+CREATE TABLE proyecto_1fn (
+    id_proyecto INT AUTO_INCREMENT PRIMARY KEY,
+    titulo VARCHAR(200) NOT NULL,
+    descripcion TEXT,
+    estado VARCHAR(20) NOT NULL DEFAULT 'Propuesta',
+    fecha_registro DATE NOT NULL,
+    tutor_item VARCHAR(10) NOT NULL,
+    tutor_nombre VARCHAR(50) NOT NULL,
+    tutor_apellido VARCHAR(50) NOT NULL,
+    tutor_especialidad VARCHAR(100) NOT NULL,
+    facultad_nombre VARCHAR(100) NOT NULL,
+    facultad_sigla VARCHAR(10) NOT NULL,
+    carrera_nombre VARCHAR(100) NOT NULL,
+    carrera_sigla VARCHAR(10) NOT NULL,
+    materia_nombre VARCHAR(100) NOT NULL,
+    materia_sigla VARCHAR(10) NOT NULL,
+    gestion_anio INT NOT NULL,
+    gestion_fecha_inicio DATE NOT NULL,
+    gestion_fecha_fin DATE NOT NULL,
+    clasificacion_nombre VARCHAR(100),
+    clasificacion_descripcion TEXT,
+    defensa_fecha DATE,
+    defensa_hora TIME,
+    defensa_aula VARCHAR(20),
+    user_username VARCHAR(50),
+    user_password VARCHAR(255),
+    user_tipo VARCHAR(50)
+);
+
+CREATE TABLE equipo_1fn (
+    id_equipo INT AUTO_INCREMENT PRIMARY KEY,
+    id_proyecto INT NOT NULL,
+    nombre VARCHAR(100) NOT NULL
+);
+
+CREATE TABLE estudiante_1fn (
+    id_estudiante INT AUTO_INCREMENT PRIMARY KEY,
+    registro VARCHAR(10) NOT NULL UNIQUE,
+    nombre VARCHAR(50) NOT NULL,
+    apellido VARCHAR(50) NOT NULL,
+    email VARCHAR(100) NOT NULL UNIQUE,
+    id_proyecto INT NOT NULL,
+    id_equipo INT
+);
+
+CREATE TABLE historial_evaluacion_1fn (
+    id_evaluacion INT AUTO_INCREMENT PRIMARY KEY,
+    id_proyecto INT NOT NULL,
+    tipo_evaluacion VARCHAR(20) NOT NULL,
+    nota DECIMAL(5,2) NOT NULL,
+    fecha_evaluacion DATE NOT NULL,
+    observaciones TEXT
+);
+
+CREATE TABLE proyecto_jurado_1fn (
+    id_proyecto INT NOT NULL,
+    id_docente INT NOT NULL,
+    tutor_item VARCHAR(10) NOT NULL,
+    tutor_nombre VARCHAR(50) NOT NULL,
+    tutor_apellido VARCHAR(50) NOT NULL,
+    tutor_especialidad VARCHAR(100) NOT NULL,
+    fecha_asignacion DATE NOT NULL,
+    PRIMARY KEY (id_proyecto, id_docente)
+);
+
+CREATE TABLE archivo_1fn (
+    id_archivo INT AUTO_INCREMENT PRIMARY KEY,
+    id_proyecto INT NOT NULL,
+    nombre_archivo VARCHAR(200) NOT NULL,
+    ruta VARCHAR(500) NOT NULL,
+    tipo VARCHAR(50) NOT NULL,
+    fecha_subida DATETIME NOT NULL
+);
+
+CREATE TABLE comentario_1fn (
+    id_comentario INT AUTO_INCREMENT PRIMARY KEY,
+    id_proyecto INT NOT NULL,
+    docente_nombre VARCHAR(50) NOT NULL,
+    contenido TEXT NOT NULL,
+    fecha DATETIME NOT NULL
+);
+
+CREATE TABLE alerta_1fn (
+    id_alerta INT AUTO_INCREMENT PRIMARY KEY,
+    user_username VARCHAR(50) NOT NULL,
+    mensaje VARCHAR(300) NOT NULL,
+    leido BOOLEAN NOT NULL DEFAULT FALSE,
+    fecha DATETIME NOT NULL
+);
+
+CREATE TABLE configuracion_1fn (
+    id_configuracion INT AUTO_INCREMENT PRIMARY KEY,
+    clave VARCHAR(50) NOT NULL UNIQUE,
+    valor VARCHAR(200) NOT NULL,
+    descripcion TEXT
+);
+
+CREATE TABLE auditoria_1fn (
+    id_auditoria INT AUTO_INCREMENT PRIMARY KEY,
+    user_username VARCHAR(50),
+    tabla_afectada VARCHAR(50) NOT NULL,
+    id_registro INT,
+    accion VARCHAR(20) NOT NULL,
+    fecha DATETIME NOT NULL,
+    detalle TEXT
+);
+
+CREATE TABLE historial_accion_1fn (
+    id_historial INT AUTO_INCREMENT PRIMARY KEY,
+    id_proyecto INT,
+    user_username VARCHAR(50),
+    accion VARCHAR(100) NOT NULL,
+    fecha DATETIME NOT NULL,
+    ip_address VARCHAR(45)
+);
