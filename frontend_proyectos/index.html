@@ -3,121 +3,345 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard Académico</title>
+    <title>Dashboard Académico - Timón y Pumba</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .tab-btn { transition: all 0.2s; }
+        .tab-btn.active { border-bottom: 3px solid #2563eb; color: #2563eb; font-weight: 700; }
+        .chart-card { background: white; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); padding: 20px; }
+        canvas { max-height: 320px; }
+    </style>
 </head>
-<body class="bg-gray-100 p-8 font-sans">
+<body class="bg-gray-50 min-h-screen">
+    <div class="max-w-7xl mx-auto p-6">
+        <h1 class="text-3xl font-bold text-gray-800 mb-2">Sistema de Control Académico</h1>
+        <p class="text-gray-500 mb-6">Base de Datos I — Universidad Del Valle | Timón y Pumba</p>
 
-    <div class="max-w-7xl mx-auto">
-        <div class="flex justify-between items-center mb-6">
-            <h1 class="text-3xl font-bold text-gray-800">Sistema de Control de Proyectos Académicos</h1>
-            <span class="bg-blue-100 text-blue-800 text-sm font-medium px-3 py-1 rounded-full">Conectado a FastAPI</span>
+        <!-- TABS -->
+        <div class="flex gap-8 border-b border-gray-200 mb-6">
+            <button class="tab-btn active py-3 px-1 text-sm uppercase tracking-wide" onclick="mostrarTab('dashboard', this)">Dashboard</button>
+            <button class="tab-btn py-3 px-1 text-sm uppercase tracking-wide text-gray-500" onclick="mostrarTab('consultas', this)">Consultas SQL</button>
+            <button class="tab-btn py-3 px-1 text-sm uppercase tracking-wide text-gray-500" onclick="mostrarTab('reportes', this)">Reportes</button>
+            <button class="tab-btn py-3 px-1 text-sm uppercase tracking-wide text-gray-500" onclick="mostrarTab('datos', this)">Datos</button>
         </div>
-        
-        <div class="bg-white shadow-md rounded-lg overflow-hidden">
-            <table class="min-w-full leading-normal">
-                <thead>
-                    <tr>
-                        <th class="px-5 py-3 border-b-2 border-gray-200 bg-gray-50 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">ID</th>
-                        <th class="px-5 py-3 border-b-2 border-gray-200 bg-gray-50 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Título del Proyecto</th>
-                        <th class="px-5 py-3 border-b-2 border-gray-200 bg-gray-50 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Tutor Principal</th>
-                        <th class="px-5 py-3 border-b-2 border-gray-200 bg-gray-50 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Estudiantes</th>
-                        <th class="px-5 py-3 border-b-2 border-gray-200 bg-gray-50 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Nota Promedio</th>
-                        <th class="px-5 py-3 border-b-2 border-gray-200 bg-gray-50 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Estado</th>
-                    </tr>
-                </thead>
-                <tbody id="tabla-proyectos">
-                    <tr>
-                        <td colspan="6" class="text-center py-4 text-gray-500">
-                            <div class="animate-pulse">Consultando a la base de datos...</div>
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
+
+        <!-- TAB: DASHBOARD -->
+        <div id="tab-dashboard">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-6">
+                <div class="chart-card">
+                    <h3 class="text-sm font-semibold text-gray-600 uppercase mb-3">Estados de Proyectos</h3>
+                    <canvas id="chartEstados"></canvas>
+                </div>
+                <div class="chart-card">
+                    <h3 class="text-sm font-semibold text-gray-600 uppercase mb-3">Estudiantes por Carrera</h3>
+                    <canvas id="chartCarreras"></canvas>
+                </div>
+                <div class="chart-card">
+                    <h3 class="text-sm font-semibold text-gray-600 uppercase mb-3">Distribución de Notas (Histograma)</h3>
+                    <canvas id="chartNotas"></canvas>
+                </div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="chart-card">
+                    <h3 class="text-sm font-semibold text-gray-600 uppercase mb-3">Top Docentes por Proyectos</h3>
+                    <canvas id="chartDocentes"></canvas>
+                </div>
+                <div class="chart-card">
+                    <h3 class="text-sm font-semibold text-gray-600 uppercase mb-3">Proyectos por Gestión</h3>
+                    <canvas id="chartGestiones"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB: CONSULTAS SQL -->
+        <div id="tab-consultas" class="hidden">
+            <div class="bg-white rounded-lg shadow p-6 mb-4">
+                <h2 class="text-xl font-bold text-gray-800 mb-4">10 Consultas SQL</h2>
+                <select id="consulta-select" onchange="ejecutarConsulta()" class="w-full border border-gray-300 rounded-lg p-3 text-sm mb-4">
+                    <option value="">-- Seleccionar consulta --</option>
+                    <option value="1">Consulta 1: Proyectos por estado</option>
+                    <option value="2">Consulta 2: Estudiantes por carrera</option>
+                    <option value="3">Consulta 3: Docentes con más proyectos</option>
+                    <option value="4">Consulta 4: Proyectos por gestión</option>
+                    <option value="5">Consulta 5: Notas promedio por proyecto</option>
+                    <option value="6">Consulta 6: Evaluaciones por tipo</option>
+                    <option value="7">Consulta 7: Proyectos con jurados asignados</option>
+                    <option value="8">Consulta 8: Materias con más proyectos</option>
+                    <option value="9">Consulta 9: Facultades con más carreras</option>
+                    <option value="10">Consulta 10: Historial de acciones recientes</option>
+                </select>
+            </div>
+            <div class="bg-white rounded-lg shadow overflow-x-auto">
+                <table class="min-w-full text-sm" id="tabla-consulta">
+                    <thead id="head-consulta" class="bg-gray-50"></thead>
+                    <tbody id="body-consulta" class="divide-y divide-gray-100"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- TAB: REPORTES -->
+        <div id="tab-reportes" class="hidden">
+            <div class="bg-white rounded-lg shadow p-6 mb-4">
+                <h2 class="text-xl font-bold text-gray-800 mb-4">7 Reportes</h2>
+                <select id="reporte-select" onchange="ejecutarReporte()" class="w-full border border-gray-300 rounded-lg p-3 text-sm mb-4">
+                    <option value="">-- Seleccionar reporte --</option>
+                    <option value="general">Reporte 1: Resumen General</option>
+                    <option value="agrupado">Reporte 2: Proyectos Agrupados por Estado</option>
+                    <option value="top10">Reporte 3: Top 10 Docentes</option>
+                    <option value="historial">Reporte 4: Historial de Acciones</option>
+                    <option value="alertas">Reporte 5: Alertas del Sistema</option>
+                    <option value="fechas">Reporte 6: Proyectos por Rango de Fechas</option>
+                    <option value="detallado">Reporte 7: Detalle de Proyecto</option>
+                </select>
+                <div id="fechas-extra" class="hidden flex gap-4 items-center">
+                    <label class="text-sm text-gray-600">Inicio:</label>
+                    <input type="date" id="fecha-inicio" class="border rounded p-2 text-sm">
+                    <label class="text-sm text-gray-600">Fin:</label>
+                    <input type="date" id="fecha-fin" class="border rounded p-2 text-sm">
+                    <button onclick="ejecutarReporte()" class="bg-blue-600 text-white px-4 py-2 rounded text-sm">Buscar</button>
+                </div>
+                <div id="detallado-extra" class="hidden">
+                    <label class="text-sm text-gray-600">ID Proyecto:</label>
+                    <input type="number" id="id-proyecto-det" class="border rounded p-2 text-sm w-48" min="1">
+                    <button onclick="ejecutarReporte()" class="bg-blue-600 text-white px-4 py-2 rounded text-sm">Ver Detalle</button>
+                </div>
+            </div>
+            <div class="bg-white rounded-lg shadow overflow-x-auto">
+                <table class="min-w-full text-sm" id="tabla-reporte">
+                    <thead id="head-reporte" class="bg-gray-50"></thead>
+                    <tbody id="body-reporte" class="divide-y divide-gray-100"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- TAB: DATOS -->
+        <div id="tab-datos" class="hidden">
+            <div class="bg-white rounded-lg shadow p-6 mb-4">
+                <h2 class="text-xl font-bold text-gray-800 mb-4">Explorar Tablas</h2>
+                <select id="tabla-select" onchange="cargarTabla()" class="w-full border border-gray-300 rounded-lg p-3 text-sm">
+                    <option value="">-- Seleccionar tabla --</option>
+                    <option value="proyectos">Proyectos</option>
+                    <option value="estudiantes">Estudiantes</option>
+                    <option value="docentes">Docentes</option>
+                    <option value="personas">Personas</option>
+                    <option value="materias">Materias</option>
+                    <option value="carreras">Carreras</option>
+                    <option value="facultades">Facultades</option>
+                    <option value="evaluaciones">Evaluaciones</option>
+                    <option value="jurados">Jurados</option>
+                    <option value="gestiones">Gestiones</option>
+                </select>
+            </div>
+            <div class="bg-white rounded-lg shadow overflow-x-auto">
+                <table class="min-w-full text-sm" id="tabla-datos-tab">
+                    <thead id="head-datos" class="bg-gray-50"></thead>
+                    <tbody id="body-datos" class="divide-y divide-gray-100"></tbody>
+                </table>
+            </div>
         </div>
     </div>
 
     <script>
-        /**
-         * Lógica Frontend (Vanilla JavaScript)
-         * Se encarga de hacer la petición HTTP GET al endpoint de FastAPI.
-         */
-        async function cargarReporte() {
-            try {
-                // Hacemos la petición a la API que corre localmente
-                const response = await fetch('http://127.0.0.1:8000/api/reporte-proyectos');
-                
-                if (!response.ok) {
-                    throw new Error(`Error HTTP: ${response.status}`);
-                }
-                
-                const json = await response.json();
-                const tbody = document.getElementById('tabla-proyectos');
-                
-                // Limpiamos el mensaje de carga
-                tbody.innerHTML = ''; 
+    const BASE = 'http://127.0.0.1:8000';
+    let charts = {};
 
-                // Si no hay datos, mostramos un aviso
-                if (!json.data || json.data.length === 0) {
-                    tbody.innerHTML = '<tr><td colspan="6" class="text-center py-4 text-gray-500">No hay proyectos registrados en el sistema.</td></tr>';
-                    return;
-                }
+    function mostrarTab(tab, btn) {
+        ['dashboard','consultas','reportes','datos'].forEach(t => {
+            document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
+        });
+        document.querySelectorAll('.tab-btn').forEach(b => {
+            b.classList.remove('active');
+            b.classList.add('text-gray-500');
+        });
+        btn.classList.add('active');
+        btn.classList.remove('text-gray-500');
+    }
 
-                // Iteramos sobre los datos recibidos y construimos el DOM dinámicamente
-                json.data.forEach(proyecto => {
-                    // Renderizado condicional de colores según el estado académico
-                    let colorEstado = 'text-gray-900 bg-gray-200'; // Default
-                    if (proyecto.estado === 'Aprobado') colorEstado = 'text-green-900 bg-green-200';
-                    if (proyecto.estado === 'Rechazado') colorEstado = 'text-red-900 bg-red-200';
-                    if (proyecto.estado === 'En Desarrollo') colorEstado = 'text-blue-900 bg-blue-200';
-                    if (proyecto.estado === 'Evaluado') colorEstado = 'text-yellow-900 bg-yellow-200';
+    async function cargarDashboard() {
+        try {
+            const res = await fetch(BASE + '/api/estadisticas');
+            const data = await res.json();
+            if (data.error) { console.error(data.error); return; }
+            renderChartEstados(data.estado_proyectos);
+            renderChartCarreras(data.carrera_estudiantes);
+            renderChartNotas(data.rangos_notas);
+            renderChartDocentes(data.docentes_top);
+            renderChartGestiones(data.proyectos_gestion);
+        } catch(e) { console.error('Error cargando dashboard:', e); }
+    }
 
-                    // Formateo del promedio con dos decimales
-                    const notaFormateada = parseFloat(proyecto.promedio_notas).toFixed(2);
+    function renderChartEstados(datos) {
+        const ctx = document.getElementById('chartEstados').getContext('2d');
+        if (charts.estados) charts.estados.destroy();
+        charts.estados = new Chart(ctx, {
+            type: 'pie',
+            data: {
+                labels: datos.map(d => d.estado),
+                datasets: [{ data: datos.map(d => d.cantidad),
+                    backgroundColor: ['#22c55e','#3b82f6','#f59e0b','#ef4444','#8b5cf6','#06b6d4'] }]
+            },
+            options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+        });
+    }
 
-                    const fila = `
-                        <tr class="hover:bg-gray-50 transition duration-150">
-                            <td class="px-5 py-5 border-b border-gray-200 text-sm">
-                                <p class="text-gray-900 font-semibold">${proyecto.id_proyecto}</p>
-                            </td>
-                            <td class="px-5 py-5 border-b border-gray-200 text-sm">
-                                <p class="text-gray-900 font-bold">${proyecto.titulo}</p>
-                                <p class="text-gray-500 text-xs mt-1">${proyecto.periodo}</p>
-                            </td>
-                            <td class="px-5 py-5 border-b border-gray-200 text-sm">
-                                <p class="text-gray-900">${proyecto.tutor_principal}</p>
-                            </td>
-                            <td class="px-5 py-5 border-b border-gray-200 text-sm text-center">
-                                <span class="bg-gray-200 text-gray-800 text-xs font-bold px-2 py-1 rounded-full">${proyecto.num_estudiantes}</span>
-                            </td>
-                            <td class="px-5 py-5 border-b border-gray-200 text-sm">
-                                <p class="text-gray-900 font-mono">${notaFormateada}</p>
-                            </td>
-                            <td class="px-5 py-5 border-b border-gray-200 text-sm">
-                                <span class="relative inline-block px-3 py-1 font-semibold leading-tight ${colorEstado} rounded-full shadow-sm">
-                                    <span class="relative">${proyecto.estado}</span>
-                                </span>
-                            </td>
-                        </tr>
-                    `;
-                    // Inyectamos la fila en la tabla
-                    tbody.innerHTML += fila;
-                });
+    function renderChartCarreras(datos) {
+        const ctx = document.getElementById('chartCarreras').getContext('2d');
+        if (charts.carreras) charts.carreras.destroy();
+        charts.carreras = new Chart(ctx, {
+            type: 'pie',
+            data: {
+                labels: datos.map(d => d.sigla || d.carrera),
+                datasets: [{ data: datos.map(d => d.total_estudiantes),
+                    backgroundColor: ['#6366f1','#ec4899','#14b8a6','#f97316','#84cc16','#e879f9','#38bdf8'] }]
+            },
+            options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+        });
+    }
 
-            } catch (error) {
-                console.error('Fallo crítico en el Frontend:', error);
-                document.getElementById('tabla-proyectos').innerHTML = `
-                    <tr>
-                        <td colspan="6" class="text-center py-6 text-red-600 bg-red-50">
-                            <p class="font-bold">Error de Conexión</p>
-                            <p class="text-sm">¿El servidor de Python (Uvicorn) está corriendo en el puerto 8000?</p>
-                        </td>
-                    </tr>`;
+    function renderChartNotas(datos) {
+        const ctx = document.getElementById('chartNotas').getContext('2d');
+        if (charts.notas) charts.notas.destroy();
+        charts.notas = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: datos.map(d => d.rango_nota),
+                datasets: [{ label: 'Cantidad', data: datos.map(d => d.cantidad),
+                    backgroundColor: ['#ef4444','#f97316','#eab308','#22c55e','#3b82f6'] }]
+            },
+            options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+        });
+    }
+
+    function renderChartDocentes(datos) {
+        const ctx = document.getElementById('chartDocentes').getContext('2d');
+        if (charts.docentes) charts.docentes.destroy();
+        charts.docentes = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: datos.map(d => d.docente),
+                datasets: [{ label: 'Proyectos', data: datos.map(d => d.total_proyectos),
+                    backgroundColor: '#6366f1' }]
+            },
+            options: { indexAxis: 'y', responsive: true, plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true } } }
+        });
+    }
+
+    function renderChartGestiones(datos) {
+        const ctx = document.getElementById('chartGestiones').getContext('2d');
+        if (charts.gestiones) charts.gestiones.destroy();
+        charts.gestiones = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: datos.map(d => d.gestion),
+                datasets: [
+                    { label: 'Aprobados', data: datos.map(d => d.aprobados), backgroundColor: '#22c55e' },
+                    { label: 'En Desarrollo', data: datos.map(d => d.en_desarrollo), backgroundColor: '#3b82f6' },
+                    { label: 'Propuestas', data: datos.map(d => d.propuestas), backgroundColor: '#f59e0b' },
+                    { label: 'Rechazados', data: datos.map(d => d.rechazados), backgroundColor: '#ef4444' }
+                ]
+            },
+            options: { responsive: true, plugins: { legend: { position: 'bottom' } }, scales: { y: { beginAtZero: true, stacked: true }, x: { stacked: true } } }
+        });
+    }
+
+    const consultasEndpoints = {
+        '1': '/api/reporte-general',
+        '2': '/api/reporte-agrupado',
+        '3': '/api/top10',
+        '4': '/api/reporte-general',
+        '5': '/api/reporte-por-fechas?inicio=2024-01-01&fin=2026-12-31',
+        '6': '/api/reporte-agrupado',
+        '7': '/api/reporte-general',
+        '8': '/api/reporte-general',
+        '9': '/api/reporte-general',
+        '10': '/api/historial'
+    };
+
+    async function ejecutarConsulta() {
+        const num = document.getElementById('consulta-select').value;
+        if (!num) return;
+        const thead = document.getElementById('head-consulta');
+        const tbody = document.getElementById('body-consulta');
+        tbody.innerHTML = '<tr><td class="p-4 text-center text-gray-400">Cargando...</td></tr>';
+        try {
+            const res = await fetch(BASE + consultasEndpoints[num]);
+            const json = await res.json();
+            const datos = json.data || json;
+            if (!Array.isArray(datos) || datos.length === 0) {
+                thead.innerHTML = '';
+                tbody.innerHTML = '<tr><td class="p-4 text-center text-gray-400">Sin resultados</td></tr>';
+                return;
             }
-        }
+            const cols = Object.keys(datos[0]);
+            thead.innerHTML = '<tr>' + cols.map(c => '<th class="px-4 py-3 text-left text-xs font-semibold text-gray-600 uppercase bg-gray-50">' + c.replace(/_/g,' ') + '</th>').join('') + '</tr>';
+            tbody.innerHTML = datos.map(row => '<tr class="hover:bg-gray-50">' + cols.map(c => '<td class="px-4 py-3 border-b border-gray-100 text-sm">' + (row[c] ?? '-') + '</td>').join('') + '</tr>').join('');
+        } catch(e) { tbody.innerHTML = '<tr><td class="p-4 text-red-500">Error: ' + e.message + '</td></tr>'; }
+    }
 
-        // Ejecutar la petición automáticamente cuando se abre la página
-        window.onload = cargarReporte;
+    async function ejecutarReporte() {
+        const tipo = document.getElementById('reporte-select').value;
+        document.getElementById('fechas-extra').classList.toggle('hidden', tipo !== 'fechas');
+        document.getElementById('detallado-extra').classList.toggle('hidden', tipo !== 'detallado');
+        if (!tipo) return;
+        let url = BASE;
+        if (tipo === 'general') url += '/api/reporte-general';
+        else if (tipo === 'agrupado') url += '/api/reporte-agrupado';
+        else if (tipo === 'top10') url += '/api/top10';
+        else if (tipo === 'historial') url += '/api/historial';
+        else if (tipo === 'alertas') url += '/api/alertas';
+        else if (tipo === 'fechas') {
+            const ini = document.getElementById('fecha-inicio').value;
+            const fin = document.getElementById('fecha-fin').value;
+            if (!ini || !fin) return;
+            url += '/api/reporte-por-fechas?inicio=' + ini + '&fin=' + fin;
+        }
+        else if (tipo === 'detallado') {
+            const id = document.getElementById('id-proyecto-det').value;
+            if (!id) return;
+            url += '/api/reporte-detallado/' + id;
+        }
+        const thead = document.getElementById('head-reporte');
+        const tbody = document.getElementById('body-reporte');
+        tbody.innerHTML = '<tr><td class="p-4 text-center text-gray-400">Cargando...</td></tr>';
+        try {
+            const res = await fetch(url);
+            const json = await res.json();
+            const datos = json.data ? (Array.isArray(json.data) ? json.data : [json.data]) : [];
+            if (datos.length === 0) {
+                thead.innerHTML = '';
+                tbody.innerHTML = '<tr><td class="p-4 text-center text-gray-400">Sin resultados</td></tr>';
+                return;
+            }
+            const cols = Object.keys(datos[0]);
+            thead.innerHTML = '<tr>' + cols.map(c => '<th class="px-4 py-3 text-left text-xs font-semibold text-gray-600 uppercase bg-gray-50">' + c.replace(/_/g,' ') + '</th>').join('') + '</tr>';
+            tbody.innerHTML = datos.map(row => '<tr class="hover:bg-gray-50">' + cols.map(c => '<td class="px-4 py-3 border-b border-gray-100 text-sm">' + (row[c] ?? '-') + '</td>').join('') + '</tr>').join('');
+        } catch(e) { tbody.innerHTML = '<tr><td class="p-4 text-red-500">Error: ' + e.message + '</td></tr>'; }
+    }
+
+    async function cargarTabla() {
+        const tabla = document.getElementById('tabla-select').value;
+        if (!tabla) return;
+        const thead = document.getElementById('head-datos');
+        const tbody = document.getElementById('body-datos');
+        tbody.innerHTML = '<tr><td class="p-4 text-center text-gray-400">Cargando...</td></tr>';
+        try {
+            const res = await fetch(BASE + '/api/datos/' + tabla);
+            const json = await res.json();
+            const datos = json.data || [];
+            if (!Array.isArray(datos) || datos.length === 0) {
+                thead.innerHTML = '';
+                tbody.innerHTML = '<tr><td class="p-4 text-center text-gray-400">Sin registros</td></tr>';
+                return;
+            }
+            const cols = Object.keys(datos[0]);
+            thead.innerHTML = '<tr>' + cols.map(c => '<th class="px-4 py-3 text-left text-xs font-semibold text-gray-600 uppercase bg-gray-50">' + c.replace(/_/g,' ') + '</th>').join('') + '</tr>';
+            tbody.innerHTML = datos.map(row => '<tr class="hover:bg-gray-50">' + cols.map(c => '<td class="px-4 py-3 border-b border-gray-100 text-sm">' + (row[c] ?? '-') + '</td>').join('') + '</tr>').join('');
+        } catch(e) { tbody.innerHTML = '<tr><td class="p-4 text-red-500">Error: ' + e.message + '</td></tr>'; }
+    }
+
+    window.onload = () => { cargarDashboard(); };
     </script>
 </body>
 </html>

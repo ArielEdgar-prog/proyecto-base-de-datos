@@ -9,7 +9,7 @@ def get_connection():
         connection = mysql.connector.connect(
             host='localhost',
             port=3307,
-            database='control_proyectos_academicos',
+            database='control_proyectos_academicos_v2',
             user='root',
             password='' 
         )

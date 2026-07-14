@@ -1,0 +1,190 @@
+MANUAL TECNICO
+Sistema de Control de Proyectos Academicos
+"Timon y Pumba"
+==========================================
+
+1. DESCRIPCION GENERAL
+----------------------
+Este sistema gestiona proyectos de grado universitarios. Permite registrar
+docentes, estudiantes, proyectos, evaluaciones y generar reportes estadisticos
+a traves de un dashboard visual con graficas interactivas.
+
+Stack tecnologico:
+- Backend: Python + FastAPI
+- Base de datos: MySQL 8.0
+- Frontend: HTML + Tailwind CSS + Chart.js
+- Arquitectura: Patron DAO (Data Access Object)
+
+
+2. ARQUITECTURA DEL SISTEMA
+----------------------------
+El sistema sigue una arquitectura en 3 capas:
+
+  [Frontend - index.html]
+         |
+         | HTTP requests (fetch API)
+         |
+  [Backend - main.py (FastAPI)]
+         |
+         | Metodos estaticos
+         |
+  [DAO - dao.py]
+         |
+         | mysql.connector
+         |
+  [Base de datos - MySQL]
+
+archivos principales:
+- main.py        -> Configura la API REST, define las rutas endpoints
+- dao.py         -> Contiene todas las consultas SQL como metodos de Python
+- database.py    -> Maneja la conexion a MySQL (host, puerto, credenciales)
+- index.html     -> Dashboard visual con graficas y pestañas
+
+
+3. BASE DE DATOS
+----------------
+Nombre: control_proyectos_academicos_v2
+Puerto: 3307
+Usuario: root (sin contraseña)
+
+3.1 Tablas principales (21 tablas):
+- persona            -> Datos personales (nombre, apellido, email)
+- facultad           -> Facultades universitarias
+- carrera            -> Carreras por facultad
+- materia            -> Materias por carrera
+- gestion            -> Gestiones academicas (anios)
+- clasificacion      -> Tipos de proyecto
+- tipo_usuario       -> Roles (Admin, Docente, Estudiante)
+- user_account       -> Cuentas de usuario del sistema
+- docente            -> Docentes con especialidad
+- estudiante         -> Estudiantes con registro y carrera
+- proyecto           -> Proyectos de grado (con estado, tutor, materia)
+- proyecto_jurado    -> Jurados asignados por proyecto
+- historial_evaluacion -> Notas y evaluaciones de proyectos
+- archivo            -> Archivos subidos por proyecto
+- comentario         -> Comentarios de docentes
+- defensa            -> Fechas de defensa
+- equipo             -> Grupos de estudiantes
+- alerta             -> Notificaciones del sistema
+- auditoria          -> Registro de cambios
+- historial_accion   -> Log de acciones
+- configuracion      -> Configuraciones del sistema
+
+3.2 Diagrama de relaciones (simplificado):
+  facultad 1--N carrera
+  carrera 1--N materia
+  persona 1--1 docente
+  persona 1--1 estudiante
+  docente 1--N proyecto (como tutor)
+  proyecto 1--N estudiante
+  proyecto 1--N historial_evaluacion
+  proyecto 1--N proyecto_jurado
+  proyecto 1--N archivo
+  proyecto 1--N comentario
+
+
+4. BACKEND - FASTAPI (main.py)
+------------------------------
+Puerto: 8000
+URL base: http://127.0.0.1:8000
+
+4.1 Endpoints principales:
+
+  GET  /                          -> Sirve el dashboard HTML
+  GET  /api/docs                  -> Documentacion Swagger automatica
+
+  GET  /api/datos/{tabla}         -> Todos los registros de una tabla
+  GET  /api/datos/{tabla}/{id}    -> Un registro por ID
+  POST /api/buscar/{tabla}        -> Buscar con filtros
+  GET  /api/datos/{tabla}/activos   -> Solo registros activos
+  GET  /api/datos/{tabla}/inactivos -> Solo registros inactivos
+
+  GET  /api/estadisticas          -> Datos para las 5 graficas del dashboard
+  GET  /api/reporte-proyectos     -> Reporte de proyectos con vista SQL
+  GET  /api/reporte-general       -> Conteo de registros por tabla
+  GET  /api/reporte-por-fechas    -> Proyectos filtrados por rango de fechas
+  GET  /api/reporte-agrupado      -> Proyectos agrupados por estado
+  GET  /api/reporte-detallado/{id} -> Detalle completo de un proyecto
+  GET  /api/historial             -> Historial de acciones
+  GET  /api/top10                 -> Top 10 docentes con mas proyectos
+  GET  /api/alertas               -> Alertas del sistema
+
+  POST /api/registrar-evaluacion  -> Registrar evaluacion (usa procedimiento)
+  POST /api/asignar-jurado        -> Asignar jurado a proyecto
+
+4.2 Procedimiento almacenado:
+  sp_registrar_evaluacion(id_proyecto, tipo, nota, observaciones)
+  - Registra la evaluacion
+  - Si es "Defensa Final" con nota >= 51, cambia estado a "Aprobado"
+  - Si es "Defensa Final" con nota < 51, cambia estado a "Rechazado"
+
+4.3 Vista SQL:
+  vw_reporte_proyectos
+  - Une proyecto + docente + persona + materia + gestion + evaluaciones
+  - Calcula promedio de notas por proyecto
+  - Clasifica en "Gestion Actual" o "Gestion Pasada"
+
+
+5. DAO (dao.py) - PATRON DE DISEÑO
+-----------------------------------
+El patron DAO separa el acceso a datos de la logica del negocio.
+
+Cada metodo estatico de ProyectoDAO:
+1. Abre conexion con get_connection()
+2. Ejecuta una consulta SQL
+3. Retorna los resultados como lista de diccionarios
+4. Cierra la conexion en el bloque finally
+
+Ejemplo de flujo:
+  Frontend -> GET /api/estadisticas
+  main.py  -> llama a ProyectoDAO.obtener_estadisticas()
+  dao.py   -> ejecuta 5 consultas SQL, arma diccionario
+  MySQL    -> retorna resultados
+  Frontend -> recibe JSON, renderiza graficas
+
+
+6. FRONTEND (index.html)
+-------------------------
+4 pestañas:
+- Dashboard: 5 graficas (2 pie, 1 histograma, 2 barras)
+- Consultas SQL: 10 consultas ejecutables desde el navegador
+- Reportes: 7 reportes con filtros
+- Datos: Explorador de tablas
+
+Graficas:
+1. Pie  -> Estados de proyectos (Aprobado, En Desarrollo, etc.)
+2. Pie  -> Estudiantes por carrera
+3. Bar  -> Histograma de notas por rangos
+4. Bar  -> Top docentes con mas proyectos (horizontal)
+5. Bar  -> Proyectos por gestion (apiladas por estado)
+
+
+7. DEPENDENCIAS (requirements.txt)
+----------------------------------
+- fastapi           -> Framework web para APIs REST
+- uvicorn           -> Servidor ASGI para ejecutar FastAPI
+- mysql-connector-python -> Driver de conexion a MySQL
+- pydantic          -> Validacion de datos en los endpoints
+
+
+8. SCRIPTS SQL
+--------------
+- BBDD tablas.sql                    -> CREATE TABLE de las 21 tablas
+- Procedimientos, vistas y datos de ejemplo.sql -> INSERTs, vista, trigger, procedimiento
+- Consultas.sql                      -> 10 consultas + 7 reportes
+
+
+9. NORMALIZACION (Formas Normales)
+-----------------------------------
+1FN: Tabla desnormalizada separada en tablas atomicas.
+     Cada columna tiene un solo valor, PK definidos.
+     Ej: Separar "tutor_nombre" y "tutor_apellido" en tabla persona.
+
+2FN: Eliminar dependencias parciales.
+     Los campos dependen de toda la PK, no solo de parte.
+     Ej: estudiante depende de id_estudiante, no de id_proyecto.
+
+3FN: Eliminar dependencias transitivas.
+     Un campo no depende de otro campo no-clave.
+     Ej: carrera.sigla no depende de carrera.id_facultad,
+         sino directamente de carrera.

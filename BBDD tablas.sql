@@ -1,4 +1,24 @@
-DROP TABLE IF EXISTS historial_accion, auditoria, configuracion, alerta, comentario, archivo, proyecto_jurado, historial_evaluacion, estudiante, equipo, defensa, proyecto, docente, user_account, tipo_usuario, clasificacion, gestion, materia, carrera, facultad, persona;
+create database control_proyectos_academicos_v2;
+DROP TABLE IF EXISTS 
+historial_accion,
+auditoria,
+configuracion,
+alerta,
+comentario,
+archivo,
+proyecto_jurado,
+historial_evaluacion,
+estudiante,
+equipo,
+defensa,
+proyecto,
+docente,
+user_account,
+tipo_usuario,
+clasificacion,
+gestion, materia,
+carrera, facultad,
+persona;
 
 CREATE TABLE persona (
     id_persona INT AUTO_INCREMENT PRIMARY KEY,

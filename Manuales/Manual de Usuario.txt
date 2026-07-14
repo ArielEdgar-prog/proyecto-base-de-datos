@@ -1,0 +1,176 @@
+MANUAL DE USUARIO
+Sistema de Control de Proyectos Academicos
+"Timon y Pumba"
+==========================================
+
+
+1. BIENVENIDO
+-------------
+Este sistema te permite gestionar y visualizar proyectos de grado
+universitarios. Desde aca podes ver estadisticas, consultar datos
+y generar reportes todo en un solo lugar.
+
+
+2. REQUISITOS PREVIOS
+----------------------
+Para usar el sistema necesitas tener instalado:
+- Python 3.14 o superior
+- MySQL 8.0 corriendo en el puerto 3307
+- Un navegador web (Chrome, Firefox, Edge)
+
+
+3. COMO INICIAR EL SISTEMA
+----------------------------
+Paso 1: Activar MySQL
+  Ir a la carpeta mysql-8.0.46-winx64
+  Ejecutar: IniServicioBD.bat
+  (Esto inicia el servidor de base de datos)
+
+Paso 2: Activar el entorno virtual
+  Abrir una terminal en la carpeta del proyecto
+  Ejecutar: .\venv\Scripts\activate
+
+Paso 3: Iniciar el servidor
+  Ejecutar: python -m uvicorn main:app --reload
+  Esperar a que aparezca: "Uvicorn running on http://127.0.0.1:8000"
+
+Paso 4: Abrir el navegador
+  Ir a: http://127.0.0.1:8000
+
+
+4. NAVEGACION POR EL SISTEMA
+-----------------------------
+El dashboard tiene 4 pestanas:
+
+4.1 DASHBOARD (pestana principal)
+  Muestra 5 graficas con estadisticas en tiempo real:
+  - Grafica de pie: Estados de los proyectos
+    (cuantos estan Aprobados, En Desarrollo, Propuestas, etc.)
+  - Grafica de pie: Estudiantes por carrera
+    (distribucion por Ingenieria de Sistemas, Informatica, etc.)
+  - Grafica de barras: Distribucion de notas
+    (histograma mostrando cuantas evaluaciones hay por rango de nota)
+  - Grafica de barras horizontal: Top docentes
+    (los docentes que mas proyectos tienen como tutor)
+  - Grafica de barras apiladas: Proyectos por gestion
+    (comparacion entre anios, desglosados por estado)
+
+4.2 CONSULTAS SQL
+  Desplegadas 10 consultas predefinidas.
+  Selecciona una del menu y se ejecuta automaticamente.
+  Se muestra el resultado en una tabla debajo.
+  
+  Las consultas incluyen:
+  1. Todos los proyectos
+  2. Busqueda por ID
+  3. Filtros multiples
+  4. Registros activos
+  5. Registros inactivos
+  6. JOIN de 3 tablas
+  7. Funciones agregadas (COUNT, AVG, MAX, MIN)
+  8. Funciones de fecha
+  9. Subconsultas
+  10. Ordenamiento y paginacion
+
+4.3 REPORTES
+  Desplegados 7 reportes disponibles:
+  
+  Reporte 1 - Resumen General:
+    Muestra cuantos registros hay en cada tabla del sistema.
+    Util para ver el estado general de la base de datos.
+  
+  Reporte 2 - Proyectos por Estado:
+    Agrupa los proyectos y muestra porcentaje de cada estado.
+  
+  Reporte 3 - Top 10 Docentes:
+    Los docentes que mas proyectos han dirigido.
+  
+  Reporte 4 - Historial de Acciones:
+    Registro cronologico de todas las acciones en el sistema.
+  
+  Reporte 5 - Alertas:
+    Notificaciones pendientes y leidas del sistema.
+  
+  Reporte 6 - Por Rango de Fechas:
+    Selecciona fecha inicio y fin para filtrar proyectos.
+    Ejemplo: ver proyectos de 2025.
+  
+  Reporte 7 - Detalle de Proyecto:
+    Escribe el ID de un proyecto para ver toda su informacion:
+    tutor, materia, clasificacion, estudiantes, notas, etc.
+
+4.4 DATOS
+  Explorador de tablas.
+  Selecciona una tabla del menu y se muestran todos sus registros.
+  Tablas disponibles: Proyectos, Estudiantes, Docentes, Personas,
+  Materias, Carreras, Facultades, Evaluaciones, Jurados, Gestiones.
+
+
+5. DOCUMENTACION DE LA API
+----------------------------
+Acceder a: http://127.0.0.1:8000/docs
+
+Ahi se muestra la documentacion interactiva (Swagger).
+Desde ahi podes probar cada endpoint:
+1. Hacer clic en el endpoint que quieras probar
+2. Hacer clic en "Try it out"
+3. Llenar los campos si es necesario
+4. Hacer clic en "Execute"
+5. Ver la respuesta del servidor
+
+
+6. VERIFICAR QUE TODO FUNCIONA
+--------------------------------
+Si las graficas no se ven:
+1. Presionar Ctrl + Shift + R (recarga forzada)
+2. Verificar que MySQL este corriendo (puerto 3307)
+3. Verificar que uvicorn este corriendo (puerto 8000)
+
+Si una grafica no muestra datos:
+1. Verificar que se hayan corrido los scripts SQL
+2. Abrir DBeaver y ejecutar: SELECT COUNT(*) FROM proyecto;
+
+
+7. ESTRUCTURA DE ARCHIVOS
+--------------------------
+El proyecto tiene esta estructura:
+
+timon y pumpa/
+  main.py                     -> Servidor FastAPI
+  dao.py                      -> Consultas SQL como codigo
+  database.py                 -> Configuracion de conexion
+  requirements.txt            -> Dependencias de Python
+  BBDD tablas.sql             -> Script de creacion de tablas
+  Procedimientos, vistas...   -> Datos y procedimientos
+  Consultas.sql               -> 10 consultas + 7 reportes
+  Manual Tecnico.txt          -> Este manual
+  Manual de Usuario.txt       -> El otro manual
+  frontend_proyectos/
+    index.html                -> Dashboard visual
+  mysql-8.0.46-winx64/       -> Servidor MySQL
+  venv/                       -> Entorno virtual de Python
+
+
+8. SOLUCION DE PROBLEMAS
+-------------------------
+Problema: "No se puede conectar a MySQL"
+  Solucion: Ejecutar IniServicioBD.bat para iniciar MySQL
+
+Problema: "Puerto 8000 ya en uso"
+  Solucion: Cerrar procesos de Python anteriores o usar otro puerto:
+            python -m uvicorn main:app --reload --port 8001
+
+Problema: "Las graficas muestran 0 o vacio"
+  Solucion: Verificar que los datos se insertaron correctamente:
+            Abrir DBeaver -> SELECT COUNT(*) FROM proyecto;
+
+Problema: "Error de FOREIGN KEY"
+  Solucion: Recordar el orden al insertar datos:
+            1. persona primero
+            2. user_account despues
+            3. docente al final
+            (porque docente depende de persona y user_account)
+
+Problema: "La pagina no se actualiza"
+  Solucion: Presionar Ctrl + Shift + R en el navegador
+            para forzar recarga sin cache
