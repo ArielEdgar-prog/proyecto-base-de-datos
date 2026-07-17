@@ -1,0 +1,655 @@
+================================================================================
+                    DIAGRAMA DE BASE DE DATOS
+                    Control de Proyectos Académicos
+                    Base: control_proyectos_academicos_v2
+================================================================================
+
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                          DIAGRAMA ENTIDAD-RELACIÓN                          │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+                            ┌──────────────┐
+                            │   FACULTAD   │
+                            │──────────────│
+                            │ PK id_facultad│
+                            │    nombre     │
+                            │    sigla      │
+                            └──────┬───────┘
+                                   │
+                                   │ 1
+                                   │
+                                   │ N
+                            ┌──────┴───────┐
+                            │   CARRERA    │
+                            │──────────────│
+                            │ PK id_carrera │
+                            │    nombre     │
+                            │    sigla      │
+                            │ FK id_facultad│──→ FACULTAD
+                            └──────┬───────┘
+                                   │
+                                   │ 1
+                                   │
+                                   │ N
+                            ┌──────┴───────┐
+                            │   MATERIA    │
+                            │──────────────│
+                            │ PK id_materia │
+                            │    nombre     │
+                            │    sigla      │
+                            │ FK id_carrera │──→ CARRERA
+                            └──────┬───────┘
+                                   │
+                                   │ 1
+                                   │
+                                   │ N
+┌──────────────┐            ┌──────┴───────┐            ┌──────────────┐
+│   GESTION    │            │   PROYECTO   │            │  CLASIFICACION│
+│──────────────│            │──────────────│            │──────────────│
+│PK id_gestion │            │PK id_proyecto│            │PK id_clasifi.│
+│   anio       │     1    N │    titulo    │ N    1     │   nombre     │
+│   fecha_inicio│←──────────│  descripcion │──────────→│  descripcion │
+│   fecha_fin  │            │ FK id_tutor  │            └──────────────┘
+│   activo     │            │ FK id_materia│──→ MATERIA
+└──────────────┘            │ FK id_gestion│──→ GESTION
+                            │ FK id_clasif.│──→ CLASIFICACION
+                            │   estado     │
+                            │ fecha_registro│
+                            └──────┬───────┘
+                                   │
+                    ┌──────────────┼──────────────┬──────────────┐
+                    │              │              │              │
+                    │ 1            │ 1            │ 1            │ 1
+                    │              │              │              │
+                    │ N            │ N            │ N            │ N
+             ┌──────┴───────┐┌────┴─────┐┌───────┴──────┐┌─────┴──────┐
+             │  EVALUACION  ││  DEFENSA ││    ARCHIVO   ││ COMENTARIO │
+             │──────────────││──────────││──────────────││────────────│
+             │PK id_evalua. ││PK id_def.││PK id_archivo ││PK id_comen.│
+             │FK id_proyec. ││FK id_pro.││FK id_proyec. ││FK id_proyec│
+             │  tipo_eval.  ││  fecha   ││  nombre_arch.││FK id_docent│
+             │  nota        ││  hora    ││  ruta        ││  contenido │
+             │ fecha_evalua.││  aula    ││  tipo        ││  fecha     │
+             │  observacion.│└──────────┘│ fecha_subida │└────────────┘
+             └──────────────┘            └──────────────┘
+
+                    ┌──────────────────────────────────────┐
+                    │           PROYECTO_JURADO            │
+                    │──────────────────────────────────────│
+                    │ PK,FK id_proyecto ─→ PROYECTO        │
+                    │ PK,FK id_docente  ─→ DOCENTE         │
+                    │    fecha_asignacion                  │
+                    └──────────────────────────────────────┘
+
+                            ┌──────────────┐
+                            │   DOCENTE    │
+                            │──────────────│
+                            │ PK id_docente│
+                            │    item      │
+                            │ FK id_persona│──→ PERSONA
+                            │ especialidad │
+                            │ FK id_user   │──→ USER_ACCOUNT
+                            └──────────────┘
+
+                            ┌──────────────┐
+                            │  ESTUDIANTE  │
+                            │──────────────│
+                            │PK id_estud.  │
+                            │  registro    │
+                            │FK id_persona │──→ PERSONA
+                            │FK id_proyecto│──→ PROYECTO
+                            │FK id_carrera │──→ CARRERA
+                            │FK id_equipo  │──→ EQUIPO
+                            │FK id_user    │──→ USER_ACCOUNT
+                            └──────────────┘
+
+                            ┌──────────────┐
+                            │    EQUIPO    │
+                            │──────────────│
+                    ┌───────│ PK id_equipo │
+                    │       │ FK id_proyec.│──→ PROYECTO
+                    │       │    nombre    │
+                    │       └──────────────┘
+                    │
+                    │ 1
+                    │
+                    │ N
+              ┌─────┴───────┐
+              │  ESTUDIANTE  │
+              └──────────────┘
+
+                            ┌──────────────┐
+                            │   PERSONA    │
+                            │──────────────│
+                            │PK id_persona │
+                            │  nombre      │
+                            │  apellido    │
+                            │  email       │
+                            └──────────────┘
+                                   ↑
+                    ┌──────────────┼──────────────┐
+                    │              │              │
+                    │ 1            │ 1            │ 1
+                    │              │              │
+                    │ N            │ N            │ N
+             ┌──────┴───────┐┌────┴─────┐┌──────┴───────┐
+             │   DOCENTE    ││ESTUDIANTE││   PERSONA    │
+             └──────────────┘└──────────┘└──────────────┘
+
+                            ┌──────────────┐
+                            │ USER_ACCOUNT │
+                            │──────────────│
+                            │PK id_user_ac.│
+                            │  username    │
+                            │ password_hash│
+                            │  email       │
+                            │FK id_tipo_us.│──→ TIPO_USUARIO
+                            │  activo      │
+                            └──────────────┘
+                                   ↑
+                    ┌──────────────┼──────────────┐
+                    │              │              │
+                    │ 1            │ 1            │ 1
+                    │              │              │
+                    │ N            │ N            │ N
+             ┌──────┴───────┐┌────┴─────┐┌───────┴──────┐
+             │   DOCENTE    ││ESTUDIANTE││   ALERTA     │
+             └──────────────┘└──────────┘└──────────────┘
+
+                            ┌──────────────┐
+                            │TIPO_USUARIO  │
+                            │──────────────│
+                            │PK id_tipo_us.│
+                            │  nombre      │
+                            └──────────────┘
+
+                            ┌──────────────┐
+                            │    ALERTA    │
+                            │──────────────│
+                            │PK id_alerta  │
+                            │FK id_user_ac.│──→ USER_ACCOUNT
+                            │  mensaje     │
+                            │  leido       │
+                            │  fecha       │
+                            └──────────────┘
+
+                            ┌──────────────┐
+                            │  AUDITORIA   │
+                            │──────────────│
+                            │PK id_audit.  │
+                            │FK id_user_ac.│──→ USER_ACCOUNT
+                            │ tabla_afect. │
+                            │ id_registro  │
+                            │  accion      │
+                            │  fecha       │
+                            │  detalle     │
+                            └──────────────┘
+
+                            ┌──────────────┐
+                            │HISTORIAL_ACC.│
+                            │──────────────│
+                            │PK id_histor. │
+                            │FK id_proyec. │──→ PROYECTO
+                            │FK id_user_ac.│──→ USER_ACCOUNT
+                            │  accion      │
+                            │  fecha       │
+                            │ ip_address   │
+                            └──────────────┘
+
+                            ┌──────────────┐
+                            │ CONFIGURAC.  │
+                            │──────────────│
+                            │PK id_config. │
+                            │  clave       │
+                            │  valor       │
+                            │ descripcion  │
+                            └──────────────┘
+
+
+================================================================================
+                          RESUMEN DE RELACIONES
+================================================================================
+
+NIVEL 1 (Tablas base, sin FK):
+  - persona
+  - facultad
+  - gestion
+  - clasificacion
+  - tipo_usuario
+  - configuracion
+
+NIVEL 2 (Dependen de nivel 1):
+  - carrera → facultad
+  - materia → carrera
+  - user_account → tipo_usuario
+
+NIVEL 3 (Actores):
+  - docente → persona, user_account
+  - estudiante → persona, carrera, proyecto, equipo, user_account
+
+NIVEL 4 (Tabla central):
+  - proyecto → docente (tutor), materia, gestion, clasificacion
+
+NIVEL 5 (Dependen de proyecto):
+  - equipo → proyecto
+  - defensa → proyecto
+  - historial_evaluacion → proyecto
+  - proyecto_jurado → proyecto, docente (tabla intermedia N:N)
+  - archivo → proyecto
+  - comentario → proyecto, docente
+  - alerta → user_account
+  - historial_accion → proyecto, user_account
+  - auditoria → user_account
+
+
+================================================================================
+                          TIPOS DE RELACIÓN
+================================================================================
+
+1:N  = Un a muchos (una facultad tiene muchas carreras)
+N:N  = Muchos a muchos (un proyecto tiene muchos jurados, un docente puede
+       ser jurado de muchos proyectos) → se resuelve con tabla intermedia
+1:1  = Uno a uno (una persona tiene una cuenta de usuario)
+
+Relaciones 1:N:
+  - facultad → carrera (1 facultad, muchas carreras)
+  - carrera → materia (1 carrera, muchas materias)
+  - carrera → estudiante (1 carrera, muchos estudiantes)
+  - proyecto → equipo (1 proyecto, muchos equipos)
+  - proyecto → evaluacion (1 proyecto, muchas evaluaciones)
+  - proyecto → archivo (1 proyecto, muchos archivos)
+  - proyecto → comentario (1 proyecto, muchos comentarios)
+  - proyecto → defensa (1 proyecto, 1 defensa)
+  - docente → comentario (1 docente, muchos comentarios)
+  - user_account → alerta (1 usuario, muchas alertas)
+
+Relaciones N:N (con tabla intermedia):
+  - proyecto ↔ docente (vía proyecto_jurado)
+
+Relaciones 1:1:
+  - persona ↔ docente (una persona es un docente)
+  - persona ↔ estudiante (una persona es un estudiante)
+
+
+================================================================================
+                          TABLAS Y CAMPOS
+================================================================================
+
+persona
+  - id_persona (PK, AUTO_INCREMENT)
+  - nombre (VARCHAR 50)
+  - apellido (VARCHAR 50)
+  - email (VARCHAR 100, UNIQUE)
+
+facultad
+  - id_facultad (PK, AUTO_INCREMENT)
+  - nombre (VARCHAR 100, UNIQUE)
+  - sigla (VARCHAR 10, UNIQUE)
+
+carrera
+  - id_carrera (PK, AUTO_INCREMENT)
+  - nombre (VARCHAR 100)
+  - sigla (VARCHAR 10)
+  - id_facultad (FK → facultad)
+
+materia
+  - id_materia (PK, AUTO_INCREMENT)
+  - nombre (VARCHAR 100)
+  - sigla (VARCHAR 10, UNIQUE)
+  - id_carrera (FK → carrera)
+
+gestion
+  - id_gestion (PK, AUTO_INCREMENT)
+  - anio (INT, UNIQUE)
+  - fecha_inicio (DATE)
+  - fecha_fin (DATE)
+  - activo (BOOLEAN, DEFAULT FALSE)
+
+clasificacion
+  - id_clasificacion (PK, AUTO_INCREMENT)
+  - nombre (VARCHAR 100, UNIQUE)
+  - descripcion (TEXT)
+
+tipo_usuario
+  - id_tipo_usuario (PK, AUTO_INCREMENT)
+  - nombre (VARCHAR 50, UNIQUE)
+
+user_account
+  - id_user_account (PK, AUTO_INCREMENT)
+  - username (VARCHAR 50, UNIQUE)
+  - password_hash (VARCHAR 255)
+  - email (VARCHAR 100, UNIQUE)
+  - id_tipo_usuario (FK → tipo_usuario)
+  - activo (BOOLEAN, DEFAULT TRUE)
+
+docente
+  - id_docente (PK, AUTO_INCREMENT)
+  - item (VARCHAR 10, UNIQUE)
+  - id_persona (FK → persona, UNIQUE)
+  - especialidad (VARCHAR 100)
+  - id_user_account (FK → user_account, UNIQUE)
+
+proyecto
+  - id_proyecto (PK, AUTO_INCREMENT)
+  - titulo (VARCHAR 200)
+  - descripcion (TEXT)
+  - id_tutor (FK → docente)
+  - estado (ENUM: 'Propuesta', 'En Desarrollo', 'Evaluado', 'Aprobado', 'Rechazado')
+  - fecha_registro (DATE)
+  - id_materia (FK → materia)
+  - id_gestion (FK → gestion)
+  - id_clasificacion (FK → clasificacion)
+
+defensa
+  - id_defensa (PK, AUTO_INCREMENT)
+  - id_proyecto (FK → proyecto, CASCADE)
+  - fecha (DATE)
+  - hora (TIME)
+  - aula (VARCHAR 20)
+
+equipo
+  - id_equipo (PK, AUTO_INCREMENT)
+  - id_proyecto (FK → proyecto, CASCADE)
+  - nombre (VARCHAR 100)
+
+estudiante
+  - id_estudiante (PK, AUTO_INCREMENT)
+  - registro (VARCHAR 10, UNIQUE)
+  - id_persona (FK → persona, UNIQUE)
+  - id_proyecto (FK → proyecto, SET NULL)
+  - id_carrera (FK → carrera)
+  - id_equipo (FK → equipo, SET NULL)
+  - id_user_account (FK → user_account, UNIQUE)
+
+historial_evaluacion
+  - id_evaluacion (PK, AUTO_INCREMENT)
+  - id_proyecto (FK → proyecto, CASCADE)
+  - tipo_evaluacion (ENUM: 'Perfil', 'Primer Avance', 'Segundo Avance', 'Defensa Final')
+  - nota (DECIMAL 5,2, CHECK: 0-100)
+  - fecha_evaluacion (DATE)
+  - observaciones (TEXT)
+
+proyecto_jurado
+  - id_proyecto (PK, FK → proyecto, CASCADE)
+  - id_docente (PK, FK → docente)
+  - fecha_asignacion (DATE)
+
+archivo
+  - id_archivo (PK, AUTO_INCREMENT)
+  - id_proyecto (FK → proyecto, CASCADE)
+  - nombre_archivo (VARCHAR 200)
+  - ruta (VARCHAR 500)
+  - tipo (VARCHAR 50)
+  - fecha_subida (DATETIME, DEFAULT CURRENT_TIMESTAMP)
+
+comentario
+  - id_comentario (PK, AUTO_INCREMENT)
+  - id_proyecto (FK → proyecto, CASCADE)
+  - id_docente (FK → docente)
+  - contenido (TEXT)
+  - fecha (DATETIME, DEFAULT CURRENT_TIMESTAMP)
+
+alerta
+  - id_alerta (PK, AUTO_INCREMENT)
+  - id_user_account (FK → user_account, CASCADE)
+  - mensaje (VARCHAR 300)
+  - leido (BOOLEAN, DEFAULT FALSE)
+  - fecha (DATETIME, DEFAULT CURRENT_TIMESTAMP)
+
+configuracion
+  - id_configuracion (PK, AUTO_INCREMENT)
+  - clave (VARCHAR 50, UNIQUE)
+  - valor (VARCHAR 200)
+  - descripcion (TEXT)
+
+auditoria
+  - id_auditoria (PK, AUTO_INCREMENT)
+  - id_user_account (FK → user_account, SET NULL)
+  - tabla_afectada (VARCHAR 50)
+  - id_registro (INT)
+  - accion (VARCHAR 20)
+  - fecha (DATETIME, DEFAULT CURRENT_TIMESTAMP)
+  - detalle (TEXT)
+
+historial_accion
+  - id_historial (PK, AUTO_INCREMENT)
+  - id_proyecto (FK → proyecto, SET NULL)
+  - id_user_account (FK → user_account, SET NULL)
+  - accion (VARCHAR 100)
+  - fecha (DATETIME, DEFAULT CURRENT_TIMESTAMP)
+  - ip_address (VARCHAR 45)
+
+
+================================================================================
+                          SCRIPT SQL PARA CREAR TABLAS
+================================================================================
+
+-- Copiar y pegar en DBeaver para crear todas las tablas:
+
+CREATE DATABASE IF NOT EXISTS control_proyectos_academicos_v2;
+USE control_proyectos_academicos_v2;
+
+DROP TABLE IF EXISTS historial_accion, auditoria, configuracion, alerta,
+comentario, archivo, proyecto_jurado, historial_evaluacion, estudiante,
+equipo, defensa, proyecto, docente, user_account, tipo_usuario,
+clasificacion, gestion, materia, carrera, facultad, persona;
+
+CREATE TABLE persona (
+    id_persona INT AUTO_INCREMENT PRIMARY KEY,
+    nombre VARCHAR(50) NOT NULL,
+    apellido VARCHAR(50) NOT NULL,
+    email VARCHAR(100) NOT NULL UNIQUE
+) ENGINE=InnoDB;
+
+CREATE TABLE facultad (
+    id_facultad INT AUTO_INCREMENT PRIMARY KEY,
+    nombre VARCHAR(100) NOT NULL UNIQUE,
+    sigla VARCHAR(10) NOT NULL UNIQUE
+) ENGINE=InnoDB;
+
+CREATE TABLE carrera (
+    id_carrera INT AUTO_INCREMENT PRIMARY KEY,
+    nombre VARCHAR(100) NOT NULL,
+    sigla VARCHAR(10) NOT NULL,
+    id_facultad INT NOT NULL,
+    FOREIGN KEY (id_facultad) REFERENCES facultad(id_facultad)
+) ENGINE=InnoDB;
+
+CREATE TABLE materia (
+    id_materia INT AUTO_INCREMENT PRIMARY KEY,
+    nombre VARCHAR(100) NOT NULL,
+    sigla VARCHAR(10) NOT NULL UNIQUE,
+    id_carrera INT NOT NULL,
+    FOREIGN KEY (id_carrera) REFERENCES carrera(id_carrera)
+) ENGINE=InnoDB;
+
+CREATE TABLE gestion (
+    id_gestion INT AUTO_INCREMENT PRIMARY KEY,
+    anio INT NOT NULL UNIQUE,
+    fecha_inicio DATE NOT NULL,
+    fecha_fin DATE NOT NULL,
+    activo BOOLEAN NOT NULL DEFAULT FALSE
+) ENGINE=InnoDB;
+
+CREATE TABLE clasificacion (
+    id_clasificacion INT AUTO_INCREMENT PRIMARY KEY,
+    nombre VARCHAR(100) NOT NULL UNIQUE,
+    descripcion TEXT
+) ENGINE=InnoDB;
+
+CREATE TABLE tipo_usuario (
+    id_tipo_usuario INT AUTO_INCREMENT PRIMARY KEY,
+    nombre VARCHAR(50) NOT NULL UNIQUE
+) ENGINE=InnoDB;
+
+CREATE TABLE user_account (
+    id_user_account INT AUTO_INCREMENT PRIMARY KEY,
+    username VARCHAR(50) NOT NULL UNIQUE,
+    password_hash VARCHAR(255) NOT NULL,
+    email VARCHAR(100) NOT NULL UNIQUE,
+    id_tipo_usuario INT NOT NULL,
+    activo BOOLEAN NOT NULL DEFAULT TRUE,
+    FOREIGN KEY (id_tipo_usuario) REFERENCES tipo_usuario(id_tipo_usuario)
+) ENGINE=InnoDB;
+
+CREATE TABLE docente (
+    id_docente INT AUTO_INCREMENT PRIMARY KEY,
+    item VARCHAR(10) NOT NULL UNIQUE,
+    id_persona INT NOT NULL UNIQUE,
+    especialidad VARCHAR(100) NOT NULL,
+    id_user_account INT UNIQUE,
+    FOREIGN KEY (id_persona) REFERENCES persona(id_persona),
+    FOREIGN KEY (id_user_account) REFERENCES user_account(id_user_account)
+) ENGINE=InnoDB;
+
+CREATE TABLE proyecto (
+    id_proyecto INT AUTO_INCREMENT PRIMARY KEY,
+    titulo VARCHAR(200) NOT NULL,
+    descripcion TEXT,
+    id_tutor INT NOT NULL,
+    estado ENUM('Propuesta','En Desarrollo','Evaluado','Aprobado','Rechazado') NOT NULL DEFAULT 'Propuesta',
+    fecha_registro DATE NOT NULL,
+    id_materia INT,
+    id_gestion INT NOT NULL,
+    id_clasificacion INT,
+    FOREIGN KEY (id_tutor) REFERENCES docente(id_docente),
+    FOREIGN KEY (id_materia) REFERENCES materia(id_materia),
+    FOREIGN KEY (id_gestion) REFERENCES gestion(id_gestion),
+    FOREIGN KEY (id_clasificacion) REFERENCES clasificacion(id_clasificacion)
+) ENGINE=InnoDB;
+
+CREATE TABLE defensa (
+    id_defensa INT AUTO_INCREMENT PRIMARY KEY,
+    id_proyecto INT NOT NULL,
+    fecha DATE NOT NULL,
+    hora TIME NOT NULL,
+    aula VARCHAR(20) NOT NULL,
+    FOREIGN KEY (id_proyecto) REFERENCES proyecto(id_proyecto) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE equipo (
+    id_equipo INT AUTO_INCREMENT PRIMARY KEY,
+    id_proyecto INT NOT NULL,
+    nombre VARCHAR(100) NOT NULL,
+    FOREIGN KEY (id_proyecto) REFERENCES proyecto(id_proyecto) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE estudiante (
+    id_estudiante INT AUTO_INCREMENT PRIMARY KEY,
+    registro VARCHAR(10) NOT NULL UNIQUE,
+    id_persona INT NOT NULL UNIQUE,
+    id_proyecto INT,
+    id_carrera INT NOT NULL,
+    id_equipo INT,
+    id_user_account INT UNIQUE,
+    FOREIGN KEY (id_persona) REFERENCES persona(id_persona),
+    FOREIGN KEY (id_proyecto) REFERENCES proyecto(id_proyecto),
+    FOREIGN KEY (id_carrera) REFERENCES carrera(id_carrera),
+    FOREIGN KEY (id_equipo) REFERENCES equipo(id_equipo),
+    FOREIGN KEY (id_user_account) REFERENCES user_account(id_user_account)
+) ENGINE=InnoDB;
+
+CREATE TABLE historial_evaluacion (
+    id_evaluacion INT AUTO_INCREMENT PRIMARY KEY,
+    id_proyecto INT NOT NULL,
+    tipo_evaluacion ENUM('Perfil','Primer Avance','Segundo Avance','Defensa Final') NOT NULL,
+    nota DECIMAL(5,2) NOT NULL,
+    fecha_evaluacion DATE NOT NULL,
+    observaciones TEXT,
+    CHECK (nota >= 0 AND nota <= 100),
+    FOREIGN KEY (id_proyecto) REFERENCES proyecto(id_proyecto) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE proyecto_jurado (
+    id_proyecto INT NOT NULL,
+    id_docente INT NOT NULL,
+    fecha_asignacion DATE NOT NULL,
+    PRIMARY KEY (id_proyecto, id_docente),
+    FOREIGN KEY (id_proyecto) REFERENCES proyecto(id_proyecto) ON DELETE CASCADE,
+    FOREIGN KEY (id_docente) REFERENCES docente(id_docente)
+) ENGINE=InnoDB;
+
+CREATE TABLE archivo (
+    id_archivo INT AUTO_INCREMENT PRIMARY KEY,
+    id_proyecto INT NOT NULL,
+    nombre_archivo VARCHAR(200) NOT NULL,
+    ruta VARCHAR(500) NOT NULL,
+    tipo VARCHAR(50) NOT NULL,
+    fecha_subida DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (id_proyecto) REFERENCES proyecto(id_proyecto) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE comentario (
+    id_comentario INT AUTO_INCREMENT PRIMARY KEY,
+    id_proyecto INT NOT NULL,
+    id_docente INT NOT NULL,
+    contenido TEXT NOT NULL,
+    fecha DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (id_proyecto) REFERENCES proyecto(id_proyecto) ON DELETE CASCADE,
+    FOREIGN KEY (id_docente) REFERENCES docente(id_docente)
+) ENGINE=InnoDB;
+
+CREATE TABLE alerta (
+    id_alerta INT AUTO_INCREMENT PRIMARY KEY,
+    id_user_account INT NOT NULL,
+    mensaje VARCHAR(300) NOT NULL,
+    leido BOOLEAN NOT NULL DEFAULT FALSE,
+    fecha DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (id_user_account) REFERENCES user_account(id_user_account) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE configuracion (
+    id_configuracion INT AUTO_INCREMENT PRIMARY KEY,
+    clave VARCHAR(50) NOT NULL UNIQUE,
+    valor VARCHAR(200) NOT NULL,
+    descripcion TEXT
+) ENGINE=InnoDB;
+
+CREATE TABLE auditoria (
+    id_auditoria INT AUTO_INCREMENT PRIMARY KEY,
+    id_user_account INT,
+    tabla_afectada VARCHAR(50) NOT NULL,
+    id_registro INT,
+    accion VARCHAR(20) NOT NULL,
+    fecha DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    detalle TEXT,
+    FOREIGN KEY (id_user_account) REFERENCES user_account(id_user_account)
+) ENGINE=InnoDB;
+
+CREATE TABLE historial_accion (
+    id_historial INT AUTO_INCREMENT PRIMARY KEY,
+    id_proyecto INT,
+    id_user_account INT,
+    accion VARCHAR(100) NOT NULL,
+    fecha DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    ip_address VARCHAR(45),
+    FOREIGN KEY (id_proyecto) REFERENCES proyecto(id_proyecto),
+    FOREIGN KEY (id_user_account) REFERENCES user_account(id_user_account)
+) ENGINE=InnoDB;
+
+
+================================================================================
+                          NOTAS IMPORTANTES
+================================================================================
+
+- PK = Primary Key (Clave primaria)
+- FK = Foreign Key (Clave foránea)
+- AUTO_INCREMENT = Se genera automáticamente (1, 2, 3...)
+- UNIQUE = No se puede repetir
+- NOT NULL = No puede ser vacío
+- DEFAULT = Valor por defecto si no se especifica
+- CASCADE = Si se borra el registro padre, se borran los hijos
+- SET NULL = Si se borra el registro padre, el hijo queda NULL
+- ENGINE = InnoDB (motor de MySQL que soporta transacciones y FK)
+
+- Las tablas se crean en orden porque tienen dependencias:
+  1. persona, facultad, gestion, clasificacion, tipo_usuario (sin FK)
+  2. carrera, materia, user_account (dependen de nivel 1)
+  3. docente, estudiante (dependen de nivel 2)
+  4. proyecto (depende de docente, materia, gestion, clasificacion)
+  5. defensa, equipo, historial_evaluacion, proyecto_jurado, archivo,
+     comentario (dependen de proyecto)
+  6. alerta, auditoria, historial_accion (dependen de user_account)
+
+================================================================================

@@ -56,7 +56,7 @@ INSERT INTO materia (nombre, sigla, id_carrera) VALUES
 ('Base de Datos I', 'BD-101', 1);
 
 INSERT INTO persona (nombre, apellido, email) VALUES
-('Alan', 'Turing', 'alan.turing@universidad.edu'),
+('Alan', 'Turing', 'alan.tu+ring@universidad.edu'),
 ('Ada', 'Lovelace', 'ada.lovelace@universidad.edu'),
 ('Linus', 'Torvalds', 'linus.torvalds@universidad.edu'),
 ('Margaret', 'Hamilton', 'margaret.hamilton@universidad.edu'),

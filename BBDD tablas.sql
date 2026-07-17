@@ -238,3 +238,4 @@ CREATE TABLE historial_accion (
     CONSTRAINT fk_historial_user FOREIGN KEY (id_user_account)
         REFERENCES user_account(id_user_account) ON DELETE SET NULL ON UPDATE CASCADE
 ) ENGINE=InnoDB;
+SELECT * FROM user_account

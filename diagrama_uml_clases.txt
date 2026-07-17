@@ -1,0 +1,588 @@
+================================================================================
+                    DIAGRAMA UML DE CLASES
+                    Proyecto: Control de Proyectos Académicos
+                    Archivos: main.py, dao.py, database.py
+================================================================================
+
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                          CLASES DEL PROYECTO                                │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+
+┌─────────────────────────────────────────────────────────────────┐
+│                        <<class>>                                │
+│                      ProyectoDAO                                │
+│                      (dao.py)                                   │
+├─────────────────────────────────────────────────────────────────┤
+│  ATRIBUTOS:                                                     │
+│  ─────────                                                      │
+│  + TABLAS_PERMITIDAS : dict  {static}                           │
+│      "personas"      → "persona"                                │
+│      "facultades"    → "facultad"                               │
+│      "carreras"      → "carrera"                                │
+│      "materias"      → "materia"                                │
+│      "gestiones"     → "gestion"                                │
+│      "clasificaciones" → "clasificacion"                        │
+│      "docentes"      → "docente"                                │
+│      "proyectos"     → "proyecto"                               │
+│      "estudiantes"   → "estudiante"                             │
+│      "evaluaciones"  → "historial_evaluacion"                   │
+│      "jurados"       → "proyecto_jurado"                        │
+│      "defensas"      → "defensa"                                │
+│      "equipos"       → "equipo"                                 │
+│      "archivos"      → "archivo"                                │
+│      "comentarios"   → "comentario"                             │
+├─────────────────────────────────────────────────────────────────┤
+│  MÉTODOS:                                                       │
+│  ────────                                                       │
+│  + {static} obtener_datos(tabla_alias: str) : list[dict]        │
+│  + {static} obtener_por_id(tabla_alias: str, id_valor: int)     │
+│  + {static} buscar_con_filtros(tabla_alias: str, filtros: dict) │
+│  + {static} obtener_activos(tabla_alias: str) : list[dict]      │
+│  + {static} obtener_inactivos(tabla_alias: str) : list[dict]    │
+│  + {static} asignar_jurado(id_proyecto: int, id_docente: int)    │
+│  + {static} registrar_evaluacion(id_proyecto: int,               │
+│             tipo_evaluacion: str, nota: float,                   │
+│             observaciones: str) : tuple[bool, str]               │
+│  + {static} obtener_reporte_complejo() : list[dict]              │
+│  + {static} obtener_reporte_general() : list[dict]               │
+│  + {static} obtener_reporte_por_fechas(inicio: str, fin: str)    │
+│  + {static} obtener_reporte_agrupado() : list[dict]              │
+│  + {static} obtener_reporte_detallado(id_proyecto: int) : dict   │
+│  + {static} obtener_historial() : list[dict]                     │
+│  + {static} obtener_top10() : list[dict]                         │
+│  + {static} obtener_alertas() : list[dict]                       │
+│  + {static} obtener_estadisticas() : dict                        │
+├─────────────────────────────────────────────────────────────────┤
+│  MÉTODOS PRIVADOS:                                              │
+│  ─────────────────                                              │
+│  - _conexion() : connection                                     │
+│  - _ejecutar(sql: str, params: tuple) : cursor                  │
+│  - _cerrar(conn, cursor) : None                                 │
+└─────────────────────────────────────────────────────────────────┘
+                              │
+                              │ usa
+                              ▼
+┌─────────────────────────────────────────────────────────────────┐
+│                      <<function>>                                │
+│                   get_connection()                               │
+│                    (database.py)                                 │
+├─────────────────────────────────────────────────────────────────┤
+│  PARÁMETROS:                                                    │
+│  ───────────                                                    │
+│  (ninguno)                                                      │
+├─────────────────────────────────────────────────────────────────┤
+│  RETORNO:                                                       │
+│  ────────                                                       │
+│  + connection : mysql.connector.Connection | None                │
+├─────────────────────────────────────────────────────────────────┤
+│  COMPORTAMIENTO:                                                │
+│  ───────────────                                                │
+│  - Conecta a MySQL en localhost:3307                            │
+│  - Base de datos: control_proyectos_academicos_v2               │
+│  - Usuario: root, Password: (vacío)                             │
+│  - Retorna conexión o None si hay error                         │
+└─────────────────────────────────────────────────────────────────┘
+                              │
+                              │ conecta a
+                              ▼
+┌─────────────────────────────────────────────────────────────────┐
+│                    <<database>>                                  │
+│                   MySQL Server                                   │
+│                   Puerto: 3307                                   │
+│                   BD: control_proyectos_academicos_v2            │
+├─────────────────────────────────────────────────────────────────┤
+│  TABLAS:                                                        │
+│  ───────                                                        │
+│  - persona (21 tablas en total)                                 │
+│  - facultad                                                     │
+│  - carrera                                                      │
+│  - materia                                                      │
+│  - gestion                                                      │
+│  - clasificacion                                                │
+│  - tipo_usuario                                                 │
+│  - user_account                                                 │
+│  - docente                                                      │
+│  - proyecto                                                     │
+│  - estudiante                                                   │
+│  - equipo                                                       │
+│  - defensa                                                      │
+│  - historial_evaluacion                                         │
+│  - proyecto_jurado                                              │
+│  - archivo                                                      │
+│  - comentario                                                   │
+│  - alerta                                                       │
+│  - configuracion                                                │
+│  - auditoria                                                    │
+│  - historial_accion                                             │
+├─────────────────────────────────────────────────────────────────┤
+│  VISTAS:                                                        │
+│  ───────                                                        │
+│  - vw_reporte_proyectos                                         │
+├─────────────────────────────────────────────────────────────────┤
+│  PROCEDIMIENTOS:                                                │
+│  ───────────────                                                │
+│  - sp_registrar_evaluacion(...)                                 │
+├─────────────────────────────────────────────────────────────────┤
+│  TRIGGERS:                                                      │
+│  ─────────                                                      │
+│  - trg_evitar_tutor_jurado                                      │
+└─────────────────────────────────────────────────────────────────┘
+
+
+┌─────────────────────────────────────────────────────────────────┐
+│                    <<FastAPI App>>                                │
+│                      (main.py)                                   │
+├─────────────────────────────────────────────────────────────────┤
+│  ATRIBUTOS:                                                     │
+│  ─────────                                                      │
+│  - app : FastAPI                                                │
+│  - TABLAS_VISIBLES : list[str]                                  │
+├─────────────────────────────────────────────────────────────────┤
+│  ENDPOINTS (GET):                                               │
+│  ─────────────────                                              │
+│  + / → FileResponse (index.html)                                │
+│  + /api/tablas → list[str]                                      │
+│  + /api/datos/{tabla} → dict                                    │
+│  + /api/datos/{tabla}/{id} → dict                               │
+│  + /api/datos/{tabla}/activos → dict                            │
+│  + /api/datos/{tabla}/inactivos → dict                          │
+│  + /api/reporte-general → dict                                  │
+│  + /api/reporte-por-fechas → dict                               │
+│  + /api/reporte-agrupado → dict                                 │
+│  + /api/reporte-detallado/{id} → dict                           │
+│  + /api/historial → dict                                        │
+│  + /api/top10 → dict                                            │
+│  + /api/alertas → dict                                          │
+│  + /api/estadisticas → dict                                     │
+│  + /api/consultas-sql → dict                                    │
+├─────────────────────────────────────────────────────────────────┤
+│  ENDPOINTS (POST):                                              │
+│  ──────────────────                                             │
+│  + /api/buscar/{tabla} → dict                                   │
+│  + /api/registrar-evaluacion → dict                             │
+│  + /api/asignar-jurado → dict                                   │
+├─────────────────────────────────────────────────────────────────┤
+│  MIDDLEWARE:                                                     │
+│  ───────────                                                    │
+│  - CORS (allow_origins=["*"])                                   │
+└─────────────────────────────────────────────────────────────────┘
+
+
+┌─────────────────────────────────────────────────────────────────┐
+│                    <<Pydantic Model>>                            │
+│                   EvaluacionInput                                │
+│                    (main.py)                                     │
+├─────────────────────────────────────────────────────────────────┤
+│  ATRIBUTOS:                                                     │
+│  ─────────                                                      │
+│  + id_proyecto : int          (requerido)                       │
+│  + tipo_evaluacion : str      (requerido)                       │
+│  + nota : float               (requerido, 0 ≤ nota ≤ 100)      │
+│  + observaciones : str        (requerido)                       │
+├─────────────────────────────────────────────────────────────────┤
+│  VALIDACIONES:                                                  │
+│  ─────────────                                                  │
+│  - nota debe ser >= 0 y <= 100 (Field(ge=0, le=100))            │
+└─────────────────────────────────────────────────────────────────┘
+
+
+┌─────────────────────────────────────────────────────────────────┐
+│                    <<Pydantic Model>>                            │
+│                     JuradoInput                                  │
+│                    (main.py)                                     │
+├─────────────────────────────────────────────────────────────────┤
+│  ATRIBUTOS:                                                     │
+│  ─────────                                                      │
+│  + id_proyecto : int          (requerido)                       │
+│  + id_docente : int           (requerido)                       │
+└─────────────────────────────────────────────────────────────────┘
+
+
+┌─────────────────────────────────────────────────────────────────┐
+│                    <<Pydantic Model>>                            │
+│                    BusquedaInput                                 │
+│                    (main.py)                                     │
+├─────────────────────────────────────────────────────────────────┤
+│  ATRIBUTOS:                                                     │
+│  ─────────                                                      │
+│  + filtros : Dict[str, str]   (default: {})                     │
+└─────────────────────────────────────────────────────────────────┘
+
+
+┌─────────────────────────────────────────────────────────────────┐
+│                      <<function>>                                │
+│                  mostrarTab(tab, btn)                            │
+│                  (index.html - JavaScript)                       │
+├─────────────────────────────────────────────────────────────────┤
+│  PARÁMETROS:                                                    │
+│  ───────────                                                    │
+│  + tab : string   (nombre de la pestaña)                        │
+│  + btn : element  (botón clickeado)                             │
+├─────────────────────────────────────────────────────────────────┤
+│  COMPORTAMIENTO:                                                │
+│  ───────────────                                                │
+│  - Oculta todas las pestañas                                    │
+│  - Muestra la pestaña seleccionada                              │
+│  - Actualiza el estilo del botón activo                         │
+└─────────────────────────────────────────────────────────────────┘
+
+
+┌─────────────────────────────────────────────────────────────────┐
+│                      <<function>>                                │
+│                  cargarDashboard()                               │
+│                  (index.html - JavaScript)                       │
+├─────────────────────────────────────────────────────────────────┤
+│  PARÁMETROS:                                                    │
+│  ───────────                                                    │
+│  (ninguno)                                                      │
+├─────────────────────────────────────────────────────────────────┤
+│  COMPORTAMIENTO:                                                │
+│  ───────────────                                                │
+│  - Fetch GET /api/estadisticas                                  │
+│  - Llama a 5 funciones de renderizado:                          │
+│    · renderChartEstados()                                       │
+│    · renderChartCarreras()                                      │
+│    · renderChartNotas()                                         │
+│    · renderChartDocentes()                                      │
+│    · renderChartGestiones()                                     │
+└─────────────────────────────────────────────────────────────────┘
+
+
+┌─────────────────────────────────────────────────────────────────┐
+│                      <<function>>                                │
+│                  renderChartEstados(datos)                       │
+│                  (index.html - JavaScript)                       │
+├─────────────────────────────────────────────────────────────────┤
+│  PARÁMETROS:                                                    │
+│  ───────────                                                    │
+│  + datos : array[{estado, cantidad, porcentaje}]                │
+├─────────────────────────────────────────────────────────────────┤
+│  RETORNO:                                                       │
+│  ────────                                                       │
+│  Chart (tipo: pie)                                              │
+├─────────────────────────────────────────────────────────────────┤
+│  COMPORTAMIENTO:                                                │
+│  ───────────────                                                │
+│  - Crea gráfico de torta con estados de proyectos               │
+│  - Colores: verde, azul, amarillo, rojo, morado, cyan           │
+└─────────────────────────────────────────────────────────────────┘
+
+
+┌─────────────────────────────────────────────────────────────────┐
+│                      <<function>>                                │
+│                  renderChartCarreras(datos)                      │
+│                  (index.html - JavaScript)                       │
+├─────────────────────────────────────────────────────────────────┤
+│  PARÁMETROS:                                                    │
+│  ───────────                                                    │
+│  + datos : array[{carrera, sigla, total_estudiantes, porcentaje}]│
+├─────────────────────────────────────────────────────────────────┤
+│  RETORNO:                                                       │
+│  ────────                                                       │
+│  Chart (tipo: pie)                                              │
+├─────────────────────────────────────────────────────────────────┤
+│  COMPORTAMIENTO:                                                │
+│  ───────────────                                                │
+│  - Crea gráfico de torta con estudiantes por carrera            │
+└─────────────────────────────────────────────────────────────────┘
+
+
+┌─────────────────────────────────────────────────────────────────┐
+│                      <<function>>                                │
+│                  renderChartNotas(datos)                         │
+│                  (index.html - JavaScript)                       │
+├─────────────────────────────────────────────────────────────────┤
+│  PARÁMETROS:                                                    │
+│  ───────────                                                    │
+│  + datos : array[{rango_nota, cantidad, porcentaje}]            │
+├─────────────────────────────────────────────────────────────────┤
+│  RETORNO:                                                       │
+│  ────────                                                       │
+│  Chart (tipo: bar)                                              │
+├─────────────────────────────────────────────────────────────────┤
+│  COMPORTAMIENTO:                                                │
+│  ───────────────                                                │
+│  - Crea histograma de rangos de notas                           │
+│  - Eje X: rangos (0-20, 21-40, 41-60, 61-80, 81-100)           │
+│  - Eje Y: cantidad de evaluaciones                              │
+└─────────────────────────────────────────────────────────────────┘
+
+
+┌─────────────────────────────────────────────────────────────────┐
+│                      <<function>>                                │
+│                  renderChartDocentes(datos)                      │
+│                  (index.html - JavaScript)                       │
+├─────────────────────────────────────────────────────────────────┤
+│  PARÁMETROS:                                                    │
+│  ───────────                                                    │
+│  + datos : array[{docente, especialidad, total_proyectos}]      │
+├─────────────────────────────────────────────────────────────────┤
+│  RETORNO:                                                       │
+│  ────────                                                       │
+│  Chart (tipo: bar, indexAxis: 'y')                              │
+├─────────────────────────────────────────────────────────────────┤
+│  COMPORTAMIENTO:                                                │
+│  ───────────────                                                │
+│  - Crea gráfico de barras horizontales                          │
+│  - Top 10 docentes con más proyectos                            │
+└─────────────────────────────────────────────────────────────────┘
+
+
+┌─────────────────────────────────────────────────────────────────┐
+│                      <<function>>                                │
+│                  renderChartGestiones(datos)                     │
+│                  (index.html - JavaScript)                       │
+├─────────────────────────────────────────────────────────────────┤
+│  PARÁMETROS:                                                    │
+│  ───────────                                                    │
+│  + datos : array[{gestion, total_proyectos, aprobados,          │
+│                   en_desarrollo, propuestas, rechazados}]       │
+├─────────────────────────────────────────────────────────────────┤
+│  RETORNO:                                                       │
+│  ────────                                                       │
+│  Chart (tipo: bar, stacked: true)                               │
+├─────────────────────────────────────────────────────────────────┤
+│  COMPORTAMIENTO:                                                │
+│  ───────────────                                                │
+│  - Crea gráfico de barras apiladas                              │
+│  - Muestra proyectos por gestión (2024, 2025, 2026)             │
+│  - Colores: verde=aprobados, azul=en desarrollo,                │
+│             amarillo=propuestas, rojo=rechazados                │
+└─────────────────────────────────────────────────────────────────┘
+
+
+┌─────────────────────────────────────────────────────────────────┐
+│                      <<function>>                                │
+│                  ejecutarConsulta()                              │
+│                  (index.html - JavaScript)                       │
+├─────────────────────────────────────────────────────────────────┤
+│  PARÁMETROS:                                                    │
+│  ───────────                                                    │
+│  (ninguno, lee del DOM)                                         │
+├─────────────────────────────────────────────────────────────────┤
+│  COMPORTAMIENTO:                                                │
+│  ───────────────                                                │
+│  - Lee número de consulta del select                            │
+│  - Mapea a endpoint: consultasEndpoints[num]                    │
+│  - Fetch GET al endpoint                                        │
+│  - Renderiza tabla HTML con los resultados                      │
+└─────────────────────────────────────────────────────────────────┘
+
+
+┌─────────────────────────────────────────────────────────────────┐
+│                      <<function>>                                │
+│                  ejecutarReporte()                               │
+│                  (index.html - JavaScript)                       │
+├─────────────────────────────────────────────────────────────────┤
+│  PARÁMETROS:                                                    │
+│  ───────────                                                    │
+│  (ninguno, lee del DOM)                                         │
+├─────────────────────────────────────────────────────────────────┤
+│  COMPORTAMIENTO:                                                │
+│  ───────────────                                                │
+│  - Lee tipo de reporte del select                               │
+│  - Si es "fechas": muestra campos de fecha                      │
+│  - Si es "detallado": muestra campo de ID                       │
+│  - Fetch GET al endpoint correspondiente                        │
+│  - Renderiza tabla HTML con los resultados                      │
+└─────────────────────────────────────────────────────────────────┘
+
+
+┌─────────────────────────────────────────────────────────────────┐
+│                      <<function>>                                │
+│                  cargarTabla()                                   │
+│                  (index.html - JavaScript)                       │
+├─────────────────────────────────────────────────────────────────┤
+│  PARÁMETROS:                                                    │
+│  ───────────                                                    │
+│  (ninguno, lee del DOM)                                         │
+├─────────────────────────────────────────────────────────────────┤
+│  COMPORTAMIENTO:                                                │
+│  ───────────────                                                │
+│  - Lee nombre de tabla del select                                │
+│  - Fetch GET /api/datos/{tabla}                                 │
+│  - Renderiza tabla HTML con los registros                       │
+└─────────────────────────────────────────────────────────────────┘
+
+
+================================================================================
+                          RELACIONES ENTRE CLASES
+================================================================================
+
+┌─────────────────┐          ┌─────────────────┐
+│   FastAPI App   │───────→  │   ProyectoDAO   │
+│    (main.py)    │  llama   │    (dao.py)     │
+└─────────────────┘          └────────┬────────┘
+                                      │
+                                      │ usa
+                                      ▼
+                             ┌─────────────────┐
+                             │ get_connection() │
+                             │  (database.py)  │
+                             └────────┬────────┘
+                                      │
+                                      │ conecta a
+                                      ▼
+                             ┌─────────────────┐
+                             │   MySQL Server  │
+                             │  (21 tablas)    │
+                             └─────────────────┘
+
+┌─────────────────┐          ┌─────────────────┐
+│   Evaluacion    │────────→│   FastAPI App    │
+│    Input        │  recibe  │   (main.py)     │
+└─────────────────┘          └─────────────────┘
+
+┌─────────────────┐          ┌─────────────────┐
+│   JuradoInput   │────────→│   FastAPI App    │
+│                 │  recibe  │   (main.py)     │
+└─────────────────┘          └─────────────────┘
+
+┌─────────────────┐          ┌─────────────────┐
+│  BusquedaInput  │────────→│   FastAPI App    │
+│                 │  recibe  │   (main.py)     │
+└─────────────────┘          └─────────────────┘
+
+┌─────────────────┐          ┌─────────────────┐
+│   index.html    │───────→  │   FastAPI App    │
+│  (Frontend)     │  fetch   │   (main.py)     │
+└─────────────────┘          └─────────────────┘
+
+
+================================================================================
+                          DIAGRAMA DE SECUENCIA
+================================================================================
+
+FLUJO: Usuario carga el Dashboard
+──────────────────────────────────
+
+Usuario          Navegador         FastAPI          ProyectoDAO        MySQL
+  │                 │                 │                  │                │
+  │  abre index.html│                 │                  │                │
+  │────────────────→│                 │                  │                │
+  │                 │  window.onload  │                  │                │
+  │                 │  cargarDashboard()                 │                │
+  │                 │                 │                  │                │
+  │                 │  fetch('/api/estadisticas')         │                │
+  │                 │────────────────→│                  │                │
+  │                 │                 │  obtener_estadisticas()           │
+  │                 │                 │─────────────────→│                │
+  │                 │                 │                  │  SELECT 5 queries
+  │                 │                 │                  │───────────────→│
+  │                 │                 │                  │  resultados    │
+  │                 │                 │                  │←───────────────│
+  │                 │                 │  {datos}         │                │
+  │                 │                 │←─────────────────│                │
+  │                 │  JSON response  │                  │                │
+  │                 │←────────────────│                  │                │
+  │                 │                 │                  │                │
+  │                 │  renderChartEstados()              │                │
+  │                 │  renderChartCarreras()             │                │
+  │                 │  renderChartNotas()                │                │
+  │                 │  renderChartDocentes()             │                │
+  │                 │  renderChartGestiones()            │                │
+  │                 │                 │                  │                │
+  │  ve 5 gráficos  │                 │                  │                │
+  │←────────────────│                 │                  │                │
+  │                 │                 │                  │                │
+
+
+FLUJO: Usuario ejecuta una consulta SQL
+───────────────────────────────────────
+
+Usuario          Navegador         FastAPI          ProyectoDAO        MySQL
+  │                 │                 │                  │                │
+  │  selecciona     │                 │                  │                │
+  │  consulta #1    │                 │                  │                │
+  │────────────────→│                 │                  │                │
+  │                 │  ejecutarConsulta()                │                │
+  │                 │                 │                  │                │
+  │                 │  fetch('/api/reporte-general')      │                │
+  │                 │────────────────→│                  │                │
+  │                 │                 │  obtener_reporte_general()        │
+  │                 │                 │─────────────────→│                │
+  │                 │                 │                  │  SELECT con UNION ALL
+  │                 │                 │                  │───────────────→│
+  │                 │                 │                  │  resultados    │
+  │                 │                 │                  │←───────────────│
+  │                 │                 │  [datos]         │                │
+  │                 │                 │←─────────────────│                │
+  │                 │  JSON response  │                  │                │
+  │                 │←────────────────│                  │                │
+  │                 │                 │                  │                │
+  │                 │  renderiza tabla HTML              │                │
+  │                 │                 │                  │                │
+  │  ve resultados  │                 │                  │                │
+  │←────────────────│                 │                  │                │
+  │                 │                 │                  │                │
+
+
+FLUJO: Usuario registra una evaluación
+──────────────────────────────────────
+
+Usuario          Navegador         FastAPI          ProyectoDAO        MySQL
+  │                 │                 │                  │                │
+  │  llena formulario                │                  │                │
+  │  id_proyecto=1, tipo=Perfil,     │                  │                │
+  │  nota=85, obs="Buen trabajo"     │                  │                │
+  │────────────────→│                 │                  │                │
+  │                 │  ejecutarReporte()                 │                │
+  │                 │                 │                  │                │
+  │                 │  POST '/api/registrar-evaluacion'   │                │
+  │                 │  Body: {id_proyecto, tipo, nota, obs}              │
+  │                 │────────────────→│                  │                │
+  │                 │                 │  registrar_evaluacion()           │
+  │                 │                 │─────────────────→│                │
+  │                 │                 │                  │  CALL sp_registrar_evaluacion()
+  │                 │                 │                  │───────────────→│
+  │                 │                 │                  │  INSERT evaluación
+  │                 │                 │                  │  UPDATE proyecto (si Defensa Final)
+  │                 │                 │                  │───────────────→│
+  │                 │                 │  (True, "OK")    │                │
+  │                 │                 │←─────────────────│                │
+  │                 │  JSON response  │                  │                │
+  │                 │←────────────────│                  │                │
+  │                 │                 │                  │                │
+  │  muestra mensaje│                 │                  │                │
+  │  "Evaluación    │                 │                  │                │
+  │   registrada"   │                 │                  │                │
+  │←────────────────│                 │                  │                │
+  │                 │                 │                  │                │
+
+
+================================================================================
+                          NOTAS PARA EL EXAMEN
+================================================================================
+
+1. PROYECTO DAO (Patrón de Diseño):
+   - DAO = Data Access Object
+   - Separa la lógica de BD del resto del código
+   - Cada método = una operación SQL
+   - Si cambiás de MySQL a PostgreSQL, solo tocás dao.py
+
+2. FASTAPI (Framework Web):
+   - Recibe peticiones HTTP (GET, POST, PUT, DELETE)
+   - Convierte Python a JSON automáticamente
+   - Genera documentación en /docs
+   - Usa decoradores: @app.get(), @app.post()
+
+3. PYDANTIC (Validación de datos):
+   - BaseModel = modelo de datos con validación
+   - Field(ge=0, le=100) = validación de rangos
+   - Convierte JSON a objetos Python automáticamente
+
+4. JAVASCRIPT (Frontend):
+   - fetch() = hacer peticiones HTTP desde el navegador
+   - async/await = manejar operaciones asíncronas
+   - Chart.js = librería para gráficos
+   - DOM = manipular elementos HTML
+
+5. MYSQL (Base de datos):
+   - 21 tablas normalizadas (3FN)
+   - Stored procedures = funciones guardadas
+   - Triggers = se ejecutan automáticamente
+   - Vistas = consultas guardadas como tablas virtuales
+
+================================================================================

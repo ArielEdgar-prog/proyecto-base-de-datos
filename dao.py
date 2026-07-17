@@ -1,42 +1,18 @@
-from database import get_connection
-from mysql.connector import Error
+# dao.py - Data Access Object (Objeto de Acceso a Datos)
+# Aquí viven TODAS las consultas SQL del proyecto.
+# Si cambiás de MySQL a PostgreSQL, solo tocás este archivo.
+
+from database import get_connection  # Función que conecta a MySQL
+from mysql.connector import Error    # Manejo de errores de MySQL
+
 
 class ProyectoDAO:
+    """Clase estática que ejecuta todas las operaciones contra la base de datos."""
 
-    @staticmethod
-    def obtener_reporte_complejo():
-        conn = get_connection()
-        if not conn:
-            return {"error": "Sin conexion a la base de datos"}
-        try:
-            cursor = conn.cursor(dictionary=True)
-            cursor.execute("SELECT * FROM vw_reporte_proyectos")
-            return cursor.fetchall()
-        except Error as e:
-            return {"error": str(e)}
-        finally:
-            if conn and conn.is_connected():
-                cursor.close()
-                conn.close()
-
-    @staticmethod
-    def registrar_evaluacion(id_proyecto, tipo_evaluacion, nota, observaciones):
-        conn = get_connection()
-        if not conn:
-            return False, "Sin conexion a la base de datos"
-        try:
-            cursor = conn.cursor()
-            args = (id_proyecto, tipo_evaluacion, nota, observaciones)
-            cursor.callproc('sp_registrar_evaluacion', args)
-            conn.commit()
-            return True, "Evaluacion registrada e integridad validada."
-        except Error as e:
-            return False, f"Error de BD interceptado: {e.msg}"
-        finally:
-            if conn and conn.is_connected():
-                cursor.close()
-                conn.close()
-
+    # ============================================
+    # MAPA DE TABLAS: Frontend → MySQL
+    # El frontend usa nombres en plural, MySQL en singular
+    # ============================================
     TABLAS_PERMITIDAS = {
         "personas": "persona",
         "facultades": "facultad",
@@ -53,53 +29,36 @@ class ProyectoDAO:
         "equipos": "equipo",
         "archivos": "archivo",
         "comentarios": "comentario",
+        "user_accounts": "user_account",
     }
+
+    # ============================================
+    # MÉTODOS DE LECTURA (SELECT)
+    # ============================================
 
     @staticmethod
     def obtener_datos(tabla_alias):
+        """Trae todos los registros de una tabla."""
         if tabla_alias not in ProyectoDAO.TABLAS_PERMITIDAS:
             return {"error": f"Tabla '{tabla_alias}' no permitida"}
         nombre_real = ProyectoDAO.TABLAS_PERMITIDAS[tabla_alias]
-        conn = get_connection()
+        conn = get_connection()  # Abre conexión a MySQL
         if not conn:
             return {"error": "Sin conexion a la base de datos"}
         try:
-            cursor = conn.cursor(dictionary=True)
-            cursor.execute(f"SELECT * FROM {nombre_real}")
-            return cursor.fetchall()
+            cursor = conn.cursor(dictionary=True)  # Resultado como diccionario
+            cursor.execute(f"SELECT * FROM {nombre_real}")  # Consulta SQL
+            return cursor.fetchall()  # Retorna todos los registros
         except Error as e:
             return {"error": str(e)}
         finally:
             if conn and conn.is_connected():
-                cursor.close()
-                conn.close()
-
-    @staticmethod
-    def asignar_jurado(id_proyecto, id_docente):
-        conn = get_connection()
-        if not conn:
-            return False, "Sin conexion a la base de datos"
-        try:
-            cursor = conn.cursor()
-            cursor.execute(
-                "INSERT INTO proyecto_jurado (id_proyecto, id_docente, fecha_asignacion) VALUES (%s, %s, CURDATE())",
-                (id_proyecto, id_docente)
-            )
-            conn.commit()
-            return True, "Jurado asignado correctamente."
-        except Error as e:
-            return False, f"Error: {e.msg}"
-        finally:
-            if conn and conn.is_connected():
-                cursor.close()
-                conn.close()
-
-    # ===================================================
-    # CONSULTAS OPERATIVAS
-    # ===================================================
+                cursor.close()  # Cierra cursor
+                conn.close()    # Cierra conexión
 
     @staticmethod
     def obtener_por_id(tabla_alias, id_valor):
+        """Busca un registro por su ID."""
         if tabla_alias not in ProyectoDAO.TABLAS_PERMITIDAS:
             return {"error": f"Tabla '{tabla_alias}' no permitida"}
         nombre_real = ProyectoDAO.TABLAS_PERMITIDAS[tabla_alias]
@@ -109,7 +68,7 @@ class ProyectoDAO:
         try:
             cursor = conn.cursor(dictionary=True)
             cursor.execute(f"SELECT * FROM {nombre_real} WHERE id_{nombre_real} = %s", (id_valor,))
-            resultado = cursor.fetchone()
+            resultado = cursor.fetchone()  # Un solo registro
             return resultado if resultado else {"error": "Registro no encontrado"}
         except Error as e:
             return {"error": str(e)}
@@ -120,6 +79,7 @@ class ProyectoDAO:
 
     @staticmethod
     def buscar_con_filtros(tabla_alias, filtros):
+        """Busca registros con filtros dinámicos."""
         if tabla_alias not in ProyectoDAO.TABLAS_PERMITIDAS:
             return {"error": f"Tabla '{tabla_alias}' no permitida"}
         nombre_real = ProyectoDAO.TABLAS_PERMITIDAS[tabla_alias]
@@ -131,6 +91,7 @@ class ProyectoDAO:
             if not filtros:
                 cursor.execute(f"SELECT * FROM {nombre_real}")
             else:
+                # Construye WHERE dinámico: "columna = %s AND columna2 = %s"
                 condiciones = []
                 valores = []
                 for columna, valor in filtros.items():
@@ -148,6 +109,7 @@ class ProyectoDAO:
 
     @staticmethod
     def obtener_activos(tabla_alias):
+        """Trae solo registros con activo = TRUE."""
         if tabla_alias not in ProyectoDAO.TABLAS_PERMITIDAS:
             return {"error": f"Tabla '{tabla_alias}' no permitida"}
         nombre_real = ProyectoDAO.TABLAS_PERMITIDAS[tabla_alias]
@@ -167,6 +129,7 @@ class ProyectoDAO:
 
     @staticmethod
     def obtener_inactivos(tabla_alias):
+        """Trae solo registros con activo = FALSE."""
         if tabla_alias not in ProyectoDAO.TABLAS_PERMITIDAS:
             return {"error": f"Tabla '{tabla_alias}' no permitida"}
         nombre_real = ProyectoDAO.TABLAS_PERMITIDAS[tabla_alias]
@@ -184,12 +147,379 @@ class ProyectoDAO:
                 cursor.close()
                 conn.close()
 
-    # ===================================================
+    # ============================================
+    # MÉTODOS DE REGISTRO (INSERT)
+    # ============================================
+
+    @staticmethod
+    def registrar_persona(nombre, apellido, email):
+        """Inserta una nueva persona en la tabla persona."""
+        conn = get_connection()
+        if not conn:
+            return False, "Sin conexion a la base de datos"
+        try:
+            cursor = conn.cursor()
+            cursor.execute(
+                "INSERT INTO persona (nombre, apellido, email) VALUES (%s, %s, %s)",
+                (nombre, apellido, email)
+            )
+            conn.commit()  # Guarda los cambios
+            return True, "Persona registrada correctamente"
+        except Error as e:
+            return False, f"Error: {e.msg}"
+        finally:
+            if conn and conn.is_connected():
+                cursor.close()
+                conn.close()
+
+    @staticmethod
+    def registrar_docente(item, id_persona, especialidad, username, password):
+        """Inserta un nuevo docente y crea su user_account. Relaciona con persona existente."""
+        conn = get_connection()
+        if not conn:
+            return False, "Sin conexion a la base de datos"
+        try:
+            cursor = conn.cursor()
+            # Obtener email de la persona para el user_account
+            cursor.execute("SELECT email FROM persona WHERE id_persona = %s", (id_persona,))
+            fila = cursor.fetchone()
+            if not fila:
+                return False, "Persona no encontrada"
+            email = fila[0]
+            # Crear user_account con tipo docente (id_tipo_usuario=2)
+            cursor.execute(
+                "INSERT INTO user_account (username, password_hash, email, id_tipo_usuario, activo) VALUES (%s, %s, %s, 2, 1)",
+                (username, password, email)
+            )
+            id_user = cursor.lastrowid
+            # Insertar docente vinculado al user_account
+            cursor.execute(
+                "INSERT INTO docente (item, id_persona, especialidad, id_user_account) VALUES (%s, %s, %s, %s)",
+                (item, id_persona, especialidad, id_user)
+            )
+            conn.commit()
+            return True, "Docente registrado correctamente"
+        except Error as e:
+            conn.rollback()
+            return False, f"Error: {e.msg}"
+        finally:
+            if conn and conn.is_connected():
+                cursor.close()
+                conn.close()
+
+    @staticmethod
+    def registrar_estudiante(registro, id_persona, id_carrera, id_proyecto=None, username=None, password=None):
+        """Inserta un nuevo estudiante y crea su user_account. Relaciona con persona, carrera y proyecto."""
+        conn = get_connection()
+        if not conn:
+            return False, "Sin conexion a la base de datos"
+        try:
+            cursor = conn.cursor()
+            id_user = None
+            # Si se proporcionan username y password, crear user_account
+            if username and password:
+                cursor.execute("SELECT email FROM persona WHERE id_persona = %s", (id_persona,))
+                fila = cursor.fetchone()
+                if not fila:
+                    return False, "Persona no encontrada"
+                email = fila[0]
+                # Crear user_account con tipo estudiante (id_tipo_usuario=3)
+                cursor.execute(
+                    "INSERT INTO user_account (username, password_hash, email, id_tipo_usuario, activo) VALUES (%s, %s, %s, 3, 1)",
+                    (username, password, email)
+                )
+                id_user = cursor.lastrowid
+            # Insertar estudiante vinculado al user_account (puede ser NULL si no se creó cuenta)
+            cursor.execute(
+                "INSERT INTO estudiante (registro, id_persona, id_carrera, id_proyecto, id_user_account) VALUES (%s, %s, %s, %s, %s)",
+                (registro, id_persona, id_carrera, id_proyecto, id_user)
+            )
+            conn.commit()
+            return True, "Estudiante registrado correctamente"
+        except Error as e:
+            conn.rollback()
+            return False, f"Error: {e.msg}"
+        finally:
+            if conn and conn.is_connected():
+                cursor.close()
+                conn.close()
+
+    @staticmethod
+    def registrar_proyecto(titulo, descripcion, id_tutor, estado, id_materia, id_gestion, id_clasificacion):
+        """Inserta un nuevo proyecto. Relaciona con tutor, materia, gestión y clasificación."""
+        conn = get_connection()
+        if not conn:
+            return False, "Sin conexion a la base de datos"
+        try:
+            cursor = conn.cursor()
+            cursor.execute(
+                """INSERT INTO proyecto (titulo, descripcion, id_tutor, estado, fecha_registro, id_materia, id_gestion, id_clasificacion)
+                   VALUES (%s, %s, %s, %s, CURDATE(), %s, %s, %s)""",
+                (titulo, descripcion, id_tutor, estado, id_materia, id_gestion, id_clasificacion)
+            )
+            conn.commit()
+            return True, "Proyecto registrado correctamente"
+        except Error as e:
+            return False, f"Error: {e.msg}"
+        finally:
+            if conn and conn.is_connected():
+                cursor.close()
+                conn.close()
+
+    @staticmethod
+    def registrar_materia(nombre, sigla, id_carrera):
+        """Inserta una nueva materia. Relaciona con carrera existente."""
+        conn = get_connection()
+        if not conn:
+            return False, "Sin conexion a la base de datos"
+        try:
+            cursor = conn.cursor()
+            cursor.execute(
+                "INSERT INTO materia (nombre, sigla, id_carrera) VALUES (%s, %s, %s)",
+                (nombre, sigla, id_carrera)
+            )
+            conn.commit()
+            return True, "Materia registrada correctamente"
+        except Error as e:
+            return False, f"Error: {e.msg}"
+        finally:
+            if conn and conn.is_connected():
+                cursor.close()
+                conn.close()
+
+    @staticmethod
+    def registrar_carrera(nombre, sigla, id_facultad):
+        """Inserta una nueva carrera. Relaciona con facultad existente."""
+        conn = get_connection()
+        if not conn:
+            return False, "Sin conexion a la base de datos"
+        try:
+            cursor = conn.cursor()
+            cursor.execute(
+                "INSERT INTO carrera (nombre, sigla, id_facultad) VALUES (%s, %s, %s)",
+                (nombre, sigla, id_facultad)
+            )
+            conn.commit()
+            return True, "Carrera registrada correctamente"
+        except Error as e:
+            return False, f"Error: {e.msg}"
+        finally:
+            if conn and conn.is_connected():
+                cursor.close()
+                conn.close()
+
+    # ============================================
+    # MÉTODOS DE ASIGNACIÓN
+    # ============================================
+
+    @staticmethod
+    def asignar_jurado(id_proyecto, id_docente):
+        """Asigna un docente como jurado a un proyecto."""
+        conn = get_connection()
+        if not conn:
+            return False, "Sin conexion a la base de datos"
+        try:
+            cursor = conn.cursor()
+            cursor.execute(
+                "INSERT INTO proyecto_jurado (id_proyecto, id_docente, fecha_asignacion) VALUES (%s, %s, CURDATE())",
+                (id_proyecto, id_docente)
+            )
+            conn.commit()
+            return True, "Jurado asignado correctamente."
+        except Error as e:
+            return False, f"Error: {e.msg}"
+        finally:
+            if conn and conn.is_connected():
+                cursor.close()
+                conn.close()
+
+    @staticmethod
+    def registrar_evaluacion(id_proyecto, tipo_evaluacion, nota, observaciones):
+        """Registra una evaluación usando el stored procedure."""
+        conn = get_connection()
+        if not conn:
+            return False, "Sin conexion a la base de datos"
+        try:
+            cursor = conn.cursor()
+            args = (id_proyecto, tipo_evaluacion, nota, observaciones)
+            cursor.callproc('sp_registrar_evaluacion', args)  # Llama al procedimiento
+            conn.commit()
+            return True, "Evaluacion registrada e integridad validada."
+        except Error as e:
+            return False, f"Error de BD interceptado: {e.msg}"
+        finally:
+            if conn and conn.is_connected():
+                cursor.close()
+                conn.close()
+
+    # ============================================
+    # MÉTODOS PARA OBTENER LISTAS (para dropdowns)
+    # ============================================
+
+    @staticmethod
+    def obtener_personas():
+        """Trae todas las personas (para selects de docente/estudiante)."""
+        conn = get_connection()
+        if not conn:
+            return []
+        try:
+            cursor = conn.cursor(dictionary=True)
+            cursor.execute("SELECT id_persona, nombre, apellido FROM persona ORDER BY apellido")
+            return cursor.fetchall()
+        except Error as e:
+            return []
+        finally:
+            if conn and conn.is_connected():
+                cursor.close()
+                conn.close()
+
+    @staticmethod
+    def obtener_docentes():
+        """Trae todos los docentes (para select de tutor)."""
+        conn = get_connection()
+        if not conn:
+            return []
+        try:
+            cursor = conn.cursor(dictionary=True)
+            cursor.execute("""
+                SELECT d.id_docente, CONCAT(p.nombre, ' ', p.apellido) AS nombre_completo
+                FROM docente d INNER JOIN persona p ON d.id_persona = p.id_persona
+                ORDER BY p.apellido
+            """)
+            return cursor.fetchall()
+        except Error as e:
+            return []
+        finally:
+            if conn and conn.is_connected():
+                cursor.close()
+                conn.close()
+
+    @staticmethod
+    def obtener_carreras():
+        """Trae todas las carreras (para selects)."""
+        conn = get_connection()
+        if not conn:
+            return []
+        try:
+            cursor = conn.cursor(dictionary=True)
+            cursor.execute("SELECT id_carrera, nombre, sigla FROM carrera ORDER BY nombre")
+            return cursor.fetchall()
+        except Error as e:
+            return []
+        finally:
+            if conn and conn.is_connected():
+                cursor.close()
+                conn.close()
+
+    @staticmethod
+    def obtener_materias():
+        """Trae todas las materias (para selects)."""
+        conn = get_connection()
+        if not conn:
+            return []
+        try:
+            cursor = conn.cursor(dictionary=True)
+            cursor.execute("SELECT id_materia, nombre, sigla FROM materia ORDER BY nombre")
+            return cursor.fetchall()
+        except Error as e:
+            return []
+        finally:
+            if conn and conn.is_connected():
+                cursor.close()
+                conn.close()
+
+    @staticmethod
+    def obtener_gestiones():
+        """Trae todas las gestiones (para selects)."""
+        conn = get_connection()
+        if not conn:
+            return []
+        try:
+            cursor = conn.cursor(dictionary=True)
+            cursor.execute("SELECT id_gestion, anio FROM gestion ORDER BY anio DESC")
+            return cursor.fetchall()
+        except Error as e:
+            return []
+        finally:
+            if conn and conn.is_connected():
+                cursor.close()
+                conn.close()
+
+    @staticmethod
+    def obtener_clasificaciones():
+        """Trae todas las clasificaciones (para selects)."""
+        conn = get_connection()
+        if not conn:
+            return []
+        try:
+            cursor = conn.cursor(dictionary=True)
+            cursor.execute("SELECT id_clasificacion, nombre FROM clasificacion ORDER BY nombre")
+            return cursor.fetchall()
+        except Error as e:
+            return []
+        finally:
+            if conn and conn.is_connected():
+                cursor.close()
+                conn.close()
+
+    @staticmethod
+    def obtener_facultades():
+        """Trae todas las facultades (para selects)."""
+        conn = get_connection()
+        if not conn:
+            return []
+        try:
+            cursor = conn.cursor(dictionary=True)
+            cursor.execute("SELECT id_facultad, nombre, sigla FROM facultad ORDER BY nombre")
+            return cursor.fetchall()
+        except Error as e:
+            return []
+        finally:
+            if conn and conn.is_connected():
+                cursor.close()
+                conn.close()
+
+    @staticmethod
+    def obtener_proyectos():
+        """Trae todos los proyectos (para selects)."""
+        conn = get_connection()
+        if not conn:
+            return []
+        try:
+            cursor = conn.cursor(dictionary=True)
+            cursor.execute("SELECT id_proyecto, titulo FROM proyecto ORDER BY titulo")
+            return cursor.fetchall()
+        except Error as e:
+            return []
+        finally:
+            if conn and conn.is_connected():
+                cursor.close()
+                conn.close()
+
+    # ============================================
     # REPORTES
-    # ===================================================
+    # ============================================
+
+    @staticmethod
+    def obtener_reporte_complejo():
+        """Usa la vista vw_reporte_proyectos para reporte detallado."""
+        conn = get_connection()
+        if not conn:
+            return {"error": "Sin conexion a la base de datos"}
+        try:
+            cursor = conn.cursor(dictionary=True)
+            cursor.execute("SELECT * FROM vw_reporte_proyectos")
+            return cursor.fetchall()
+        except Error as e:
+            return {"error": str(e)}
+        finally:
+            if conn and conn.is_connected():
+                cursor.close()
+                conn.close()
 
     @staticmethod
     def obtener_reporte_general():
+        """Cuenta registros en todas las tablas principales."""
         conn = get_connection()
         if not conn:
             return {"error": "Sin conexion a la base de datos"}
@@ -219,6 +549,7 @@ class ProyectoDAO:
 
     @staticmethod
     def obtener_reporte_por_fechas(fecha_inicio, fecha_fin):
+        """Proyectos en un rango de fechas específico."""
         conn = get_connection()
         if not conn:
             return {"error": "Sin conexion a la base de datos"}
@@ -243,6 +574,7 @@ class ProyectoDAO:
 
     @staticmethod
     def obtener_reporte_agrupado():
+        """Proyectos agrupados por estado con porcentaje."""
         conn = get_connection()
         if not conn:
             return {"error": "Sin conexion a la base de datos"}
@@ -263,6 +595,7 @@ class ProyectoDAO:
 
     @staticmethod
     def obtener_reporte_detallado(id_proyecto):
+        """Detalle completo de un proyecto con todos sus datos."""
         conn = get_connection()
         if not conn:
             return {"error": "Sin conexion a la base de datos"}
@@ -292,8 +625,13 @@ class ProyectoDAO:
                 cursor.close()
                 conn.close()
 
+    # ============================================
+    # HISTORIAL Y ALERTAS
+    # ============================================
+
     @staticmethod
     def obtener_historial():
+        """Historial de acciones con datos de usuario y proyecto."""
         conn = get_connection()
         if not conn:
             return {"error": "Sin conexion a la base de datos"}
@@ -320,6 +658,7 @@ class ProyectoDAO:
 
     @staticmethod
     def obtener_top10():
+        """Top 10 docentes con más proyectos como tutor."""
         conn = get_connection()
         if not conn:
             return {"error": "Sin conexion a la base de datos"}
@@ -344,6 +683,7 @@ class ProyectoDAO:
 
     @staticmethod
     def obtener_alertas():
+        """Alertas del sistema con info del usuario."""
         conn = get_connection()
         if not conn:
             return {"error": "Sin conexion a la base de datos"}
@@ -365,12 +705,13 @@ class ProyectoDAO:
                 cursor.close()
                 conn.close()
 
-    # ===================================================
+    # ============================================
     # ESTADISTICAS PARA DASHBOARD
-    # ===================================================
+    # ============================================
 
     @staticmethod
     def obtener_estadisticas():
+        """5 queries para los 5 gráficos del dashboard."""
         conn = get_connection()
         if not conn:
             return {"error": "Sin conexion a la base de datos"}
@@ -378,6 +719,7 @@ class ProyectoDAO:
             cursor = conn.cursor(dictionary=True)
             stats = {}
 
+            # Gráfico 1: Estados de proyectos (Pie chart)
             cursor.execute("""
                 SELECT estado, COUNT(*) AS cantidad,
                        ROUND(COUNT(*) * 100.0 / (SELECT COUNT(*) FROM proyecto), 2) AS porcentaje
@@ -385,6 +727,7 @@ class ProyectoDAO:
             """)
             stats["estado_proyectos"] = cursor.fetchall()
 
+            # Gráfico 2: Estudiantes por carrera (Pie chart)
             cursor.execute("""
                 SELECT c.nombre AS carrera, c.sigla,
                        COUNT(e.id_estudiante) AS total_estudiantes,
@@ -396,6 +739,7 @@ class ProyectoDAO:
             """)
             stats["carrera_estudiantes"] = cursor.fetchall()
 
+            # Gráfico 3: Rangos de notas (Bar chart / Histograma)
             cursor.execute("""
                 SELECT
                     CASE
@@ -420,6 +764,7 @@ class ProyectoDAO:
             """)
             stats["rangos_notas"] = cursor.fetchall()
 
+            # Gráfico 4: Top docentes (Bar horizontal)
             cursor.execute("""
                 SELECT CONCAT(pers.nombre, ' ', pers.apellido) AS docente,
                        d.especialidad, COUNT(p.id_proyecto) AS total_proyectos
@@ -431,6 +776,7 @@ class ProyectoDAO:
             """)
             stats["docentes_top"] = cursor.fetchall()
 
+            # Gráfico 5: Proyectos por gestión (Stacked bar)
             cursor.execute("""
                 SELECT g.anio AS gestion,
                        COUNT(p.id_proyecto) AS total_proyectos,

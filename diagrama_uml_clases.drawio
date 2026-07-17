@@ -1,0 +1,372 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net" modified="2025-07-14T12:00:00.000Z" agent="5.0" version="21.0.0">
+  <diagram id="diagrama-uml-clases" name="Diagrama UML de Clases">
+    <mxGraphModel dx="1422" dy="762" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1654" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+
+        <!-- TÍTULO -->
+        <mxCell id="2" value="DIAGRAMA UML DE CLASES - Control de Proyectos Académicos" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=20;fontStyle=1;fontColor=#1a1a2e;" vertex="1" parent="1">
+          <mxGeometry x="370" y="20" width="600" height="40" as="geometry"/>
+        </mxCell>
+
+        <!-- ============================================= -->
+        <!-- CLASE: ProyectoDAO -->
+        <!-- ============================================= -->
+        <mxCell id="10" value="ProyectoDAO" style="swimlane;fontStyle=1;align=center;startSize=26;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="40" y="80" width="320" height="520" as="geometry"/>
+        </mxCell>
+        <mxCell id="11" value="&lt;&lt;class&gt;&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=10;fontStyle=2;fontColor=#666666;" vertex="1" parent="10">
+          <mxGeometry x="90" y="0" width="140" height="26" as="geometry"/>
+        </mxCell>
+        <mxCell id="12" value="- TABLAS_PERMITIDAS : dict {static}" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;fontFamily=Courier New;" vertex="1" parent="10">
+          <mxGeometry x="10" y="30" width="300" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="13" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=left;points=[];portConstraint=eastwest;strokeColor=#6c8ebf;" vertex="1" parent="10">
+          <mxGeometry y="55" width="320" height="8" as="geometry"/>
+        </mxCell>
+        <mxCell id="14" value="+ {static} obtener_datos(tabla_alias: str) : list" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;fontFamily=Courier New;" vertex="1" parent="10">
+          <mxGeometry x="10" y="63" width="300" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="15" value="+ {static} obtener_por_id(tabla: str, id: int)" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;fontFamily=Courier New;" vertex="1" parent="10">
+          <mxGeometry x="10" y="83" width="300" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="16" value="+ {static} buscar_con_filtros(tabla: str, filtros: dict)" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;fontFamily=Courier New;" vertex="1" parent="10">
+          <mxGeometry x="10" y="103" width="300" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="17" value="+ {static} obtener_activos(tabla: str) : list" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;fontFamily=Courier New;" vertex="1" parent="10">
+          <mxGeometry x="10" y="123" width="300" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="18" value="+ {static} obtener_inactivos(tabla: str) : list" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;fontFamily=Courier New;" vertex="1" parent="10">
+          <mxGeometry x="10" y="143" width="300" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="19" value="+ {static} asignar_jurado(proy: int, doc: int)" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;fontFamily=Courier New;" vertex="1" parent="10">
+          <mxGeometry x="10" y="163" width="300" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="20" value="+ {static} registrar_evaluacion(proy: int, tipo: str,&#xa;             nota: float, obs: str) : tuple" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;fontFamily=Courier New;" vertex="1" parent="10">
+          <mxGeometry x="10" y="183" width="300" height="35" as="geometry"/>
+        </mxCell>
+        <mxCell id="21" value="+ {static} obtener_reporte_complejo() : list" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;fontFamily=Courier New;" vertex="1" parent="10">
+          <mxGeometry x="10" y="223" width="300" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="22" value="+ {static} obtener_reporte_general() : list" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;fontFamily=Courier New;" vertex="1" parent="10">
+          <mxGeometry x="10" y="243" width="300" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="23" value="+ {static} obtener_reporte_por_fechas(ini: str, fin: str)" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;fontFamily=Courier New;" vertex="1" parent="10">
+          <mxGeometry x="10" y="263" width="300" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="24" value="+ {static} obtener_reporte_agrupado() : list" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;fontFamily=Courier New;" vertex="1" parent="10">
+          <mxGeometry x="10" y="283" width="300" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="25" value="+ {static} obtener_reporte_detallado(id: int) : dict" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;fontFamily=Courier New;" vertex="1" parent="10">
+          <mxGeometry x="10" y="303" width="300" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="26" value="+ {static} obtener_historial() : list" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;fontFamily=Courier New;" vertex="1" parent="10">
+          <mxGeometry x="10" y="323" width="300" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="27" value="+ {static} obtener_top10() : list" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;fontFamily=Courier New;" vertex="1" parent="10">
+          <mxGeometry x="10" y="343" width="300" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="28" value="+ {static} obtener_alertas() : list" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;fontFamily=Courier New;" vertex="1" parent="10">
+          <mxGeometry x="10" y="363" width="300" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="29" value="+ {static} obtener_estadisticas() : dict" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;fontFamily=Courier New;" vertex="1" parent="10">
+          <mxGeometry x="10" y="383" width="300" height="20" as="geometry"/>
+        </mxCell>
+
+        <!-- ============================================= -->
+        <!-- CLASE: FastAPI App -->
+        <!-- ============================================= -->
+        <mxCell id="30" value="FastAPI App" style="swimlane;fontStyle=1;align=center;startSize=26;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="440" y="80" width="360" height="520" as="geometry"/>
+        </mxCell>
+        <mxCell id="31" value="&lt;&lt;FastAPI&gt;&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=10;fontStyle=2;fontColor=#666666;" vertex="1" parent="30">
+          <mxGeometry x="110" y="0" width="140" height="26" as="geometry"/>
+        </mxCell>
+        <mxCell id="32" value="- app : FastAPI" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;fontFamily=Courier New;" vertex="1" parent="30">
+          <mxGeometry x="10" y="30" width="340" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="33" value="- TABLAS_VISIBLES : list[str]" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;fontFamily=Courier New;" vertex="1" parent="30">
+          <mxGeometry x="10" y="50" width="340" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="34" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=left;points=[];portConstraint=eastwest;strokeColor=#82b366;" vertex="1" parent="30">
+          <mxGeometry y="75" width="360" height="8" as="geometry"/>
+        </mxCell>
+        <mxCell id="35" value="+ GET / → FileResponse (index.html)" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;fontFamily=Courier New;" vertex="1" parent="30">
+          <mxGeometry x="10" y="83" width="340" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="36" value="+ GET /api/tablas → list[str]" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;fontFamily=Courier New;" vertex="1" parent="30">
+          <mxGeometry x="10" y="103" width="340" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="37" value="+ GET /api/datos/{tabla} → dict" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;fontFamily=Courier New;" vertex="1" parent="30">
+          <mxGeometry x="10" y="123" width="340" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="38" value="+ GET /api/datos/{tabla}/{id} → dict" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;fontFamily=Courier New;" vertex="1" parent="30">
+          <mxGeometry x="10" y="143" width="340" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="39" value="+ POST /api/buscar/{tabla} → dict" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;fontFamily=Courier New;" vertex="1" parent="30">
+          <mxGeometry x="10" y="163" width="340" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="40" value="+ GET /api/reporte-general → dict" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;fontFamily=Courier New;" vertex="1" parent="30">
+          <mxGeometry x="10" y="183" width="340" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="41" value="+ GET /api/reporte-por-fechas → dict" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;fontFamily=Courier New;" vertex="1" parent="30">
+          <mxGeometry x="10" y="203" width="340" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="42" value="+ GET /api/reporte-agrupado → dict" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;fontFamily=Courier New;" vertex="1" parent="30">
+          <mxGeometry x="10" y="223" width="340" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="43" value="+ GET /api/reporte-detallado/{id} → dict" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;fontFamily=Courier New;" vertex="1" parent="30">
+          <mxGeometry x="10" y="243" width="340" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="44" value="+ GET /api/historial → dict" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;fontFamily=Courier New;" vertex="1" parent="30">
+          <mxGeometry x="10" y="263" width="340" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="45" value="+ GET /api/top10 → dict" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;fontFamily=Courier New;" vertex="1" parent="30">
+          <mxGeometry x="10" y="283" width="340" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="46" value="+ GET /api/alertas → dict" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;fontFamily=Courier New;" vertex="1" parent="30">
+          <mxGeometry x="10" y="303" width="340" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="47" value="+ GET /api/estadisticas → dict" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;fontFamily=Courier New;" vertex="1" parent="30">
+          <mxGeometry x="10" y="323" width="340" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="48" value="+ GET /api/consultas-sql → dict" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;fontFamily=Courier New;" vertex="1" parent="30">
+          <mxGeometry x="10" y="343" width="340" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="49" value="+ POST /api/registrar-evaluacion → dict" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;fontFamily=Courier New;" vertex="1" parent="30">
+          <mxGeometry x="10" y="363" width="340" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="50" value="+ POST /api/asignar-jurado → dict" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;fontFamily=Courier New;" vertex="1" parent="30">
+          <mxGeometry x="10" y="383" width="340" height="20" as="geometry"/>
+        </mxCell>
+
+        <!-- ============================================= -->
+        <!-- CLASE: EvaluacionInput -->
+        <!-- ============================================= -->
+        <mxCell id="60" value="EvaluacionInput" style="swimlane;fontStyle=1;align=center;startSize=26;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="860" y="80" width="280" height="160" as="geometry"/>
+        </mxCell>
+        <mxCell id="61" value="&lt;&lt;Pydantic Model&gt;&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=10;fontStyle=2;fontColor=#666666;" vertex="1" parent="60">
+          <mxGeometry x="60" y="0" width="160" height="26" as="geometry"/>
+        </mxCell>
+        <mxCell id="62" value="+ id_proyecto : int" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;fontFamily=Courier New;" vertex="1" parent="60">
+          <mxGeometry x="10" y="30" width="260" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="63" value="+ tipo_evaluacion : str" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;fontFamily=Courier New;" vertex="1" parent="60">
+          <mxGeometry x="10" y="50" width="260" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="64" value="+ nota : float (0 ≤ nota ≤ 100)" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;fontFamily=Courier New;" vertex="1" parent="60">
+          <mxGeometry x="10" y="70" width="260" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="65" value="+ observaciones : str" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;fontFamily=Courier New;" vertex="1" parent="60">
+          <mxGeometry x="10" y="90" width="260" height="20" as="geometry"/>
+        </mxCell>
+
+        <!-- ============================================= -->
+        <!-- CLASE: JuradoInput -->
+        <!-- ============================================= -->
+        <mxCell id="70" value="JuradoInput" style="swimlane;fontStyle=1;align=center;startSize=26;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="860" y="260" width="280" height="110" as="geometry"/>
+        </mxCell>
+        <mxCell id="71" value="&lt;&lt;Pydantic Model&gt;&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=10;fontStyle=2;fontColor=#666666;" vertex="1" parent="70">
+          <mxGeometry x="60" y="0" width="160" height="26" as="geometry"/>
+        </mxCell>
+        <mxCell id="72" value="+ id_proyecto : int" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;fontFamily=Courier New;" vertex="1" parent="70">
+          <mxGeometry x="10" y="30" width="260" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="73" value="+ id_docente : int" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;fontFamily=Courier New;" vertex="1" parent="70">
+          <mxGeometry x="10" y="50" width="260" height="20" as="geometry"/>
+        </mxCell>
+
+        <!-- ============================================= -->
+        <!-- CLASE: BusquedaInput -->
+        <!-- ============================================= -->
+        <mxCell id="80" value="BusquedaInput" style="swimlane;fontStyle=1;align=center;startSize=26;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="860" y="390" width="280" height="110" as="geometry"/>
+        </mxCell>
+        <mxCell id="81" value="&lt;&lt;Pydantic Model&gt;&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=10;fontStyle=2;fontColor=#666666;" vertex="1" parent="80">
+          <mxGeometry x="60" y="0" width="160" height="26" as="geometry"/>
+        </mxCell>
+        <mxCell id="82" value="+ filtros : Dict[str, str] = {}" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;fontFamily=Courier New;" vertex="1" parent="80">
+          <mxGeometry x="10" y="30" width="260" height="20" as="geometry"/>
+        </mxCell>
+
+        <!-- ============================================= -->
+        <!-- CLASE: get_connection -->
+        <!-- ============================================= -->
+        <mxCell id="90" value="get_connection()" style="swimlane;fontStyle=1;align=center;startSize=26;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="40" y="640" width="320" height="140" as="geometry"/>
+        </mxCell>
+        <mxCell id="91" value="&lt;&lt;function&gt;&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=10;fontStyle=2;fontColor=#666666;" vertex="1" parent="90">
+          <mxGeometry x="90" y="0" width="140" height="26" as="geometry"/>
+        </mxCell>
+        <mxCell id="92" value="(database.py)" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=10;fontStyle=2;fontColor=#666666;" vertex="1" parent="90">
+          <mxGeometry x="90" y="15" width="140" height="15" as="geometry"/>
+        </mxCell>
+        <mxCell id="93" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=left;points=[];portConstraint=eastwest;strokeColor=#9673a6;" vertex="1" parent="90">
+          <mxGeometry y="35" width="320" height="8" as="geometry"/>
+        </mxCell>
+        <mxCell id="94" value="+ connection : mysql.connector.Connection | None" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;fontFamily=Courier New;" vertex="1" parent="90">
+          <mxGeometry x="10" y="43" width="300" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="95" value="Conecta a MySQL localhost:3307" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;fontFamily=Courier New;" vertex="1" parent="90">
+          <mxGeometry x="10" y="63" width="300" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="96" value="BD: control_proyectos_academicos_v2" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;fontFamily=Courier New;" vertex="1" parent="90">
+          <mxGeometry x="10" y="83" width="300" height="20" as="geometry"/>
+        </mxCell>
+
+        <!-- ============================================= -->
+        <!-- CLASE: MySQL Server -->
+        <!-- ============================================= -->
+        <mxCell id="100" value="MySQL Server" style="swimlane;fontStyle=1;align=center;startSize=26;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="440" y="640" width="360" height="140" as="geometry"/>
+        </mxCell>
+        <mxCell id="101" value="&lt;&lt;database&gt;&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=10;fontStyle=2;fontColor=#666666;" vertex="1" parent="100">
+          <mxGeometry x="100" y="0" width="160" height="26" as="geometry"/>
+        </mxCell>
+        <mxCell id="102" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=left;points=[];portConstraint=eastwest;strokeColor=#b85450;" vertex="1" parent="100">
+          <mxGeometry y="30" width="360" height="8" as="geometry"/>
+        </mxCell>
+        <mxCell id="103" value="Puerto: 3307" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;fontFamily=Courier New;" vertex="1" parent="100">
+          <mxGeometry x="10" y="38" width="340" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="104" value="21 tablas + 1 vista + 1 procedure + 1 trigger" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;fontFamily=Courier New;" vertex="1" parent="100">
+          <mxGeometry x="10" y="58" width="340" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="105" value="persona, facultad, carrera, materia, gestion," style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=10;fontFamily=Courier New;" vertex="1" parent="100">
+          <mxGeometry x="10" y="78" width="340" height="15" as="geometry"/>
+        </mxCell>
+        <mxCell id="106" value="clasificacion, tipo_usuario, user_account," style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=10;fontFamily=Courier New;" vertex="1" parent="100">
+          <mxGeometry x="10" y="93" width="340" height="15" as="geometry"/>
+        </mxCell>
+        <mxCell id="107" value="docente, proyecto, estudiante, equipo, defensa, ..." style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=10;fontFamily=Courier New;" vertex="1" parent="100">
+          <mxGeometry x="10" y="108" width="340" height="15" as="geometry"/>
+        </mxCell>
+
+        <!-- ============================================= -->
+        <!-- CLASE: index.html (Frontend) -->
+        <!-- ============================================= -->
+        <mxCell id="110" value="index.html (Frontend)" style="swimlane;fontStyle=1;align=center;startSize=26;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=14;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="860" y="520" width="280" height="260" as="geometry"/>
+        </mxCell>
+        <mxCell id="111" value="&lt;&lt;JavaScript&gt;&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=10;fontStyle=2;fontColor=#666666;" vertex="1" parent="110">
+          <mxGeometry x="60" y="0" width="160" height="26" as="geometry"/>
+        </mxCell>
+        <mxCell id="112" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=left;points=[];portConstraint=eastwest;strokeColor=#666666;" vertex="1" parent="110">
+          <mxGeometry y="30" width="280" height="8" as="geometry"/>
+        </mxCell>
+        <mxCell id="113" value="+ BASE : string = 'http://127.0.0.1:8000'" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;fontFamily=Courier New;" vertex="1" parent="110">
+          <mxGeometry x="10" y="38" width="260" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="114" value="+ charts : object" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;fontFamily=Courier New;" vertex="1" parent="110">
+          <mxGeometry x="10" y="58" width="260" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="115" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=left;points=[];portConstraint=eastwest;strokeColor=#666666;" vertex="1" parent="110">
+          <mxGeometry y="83" width="280" height="8" as="geometry"/>
+        </mxCell>
+        <mxCell id="116" value="+ mostrarTab(tab, btn)" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;fontFamily=Courier New;" vertex="1" parent="110">
+          <mxGeometry x="10" y="91" width="260" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="117" value="+ cargarDashboard()" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;fontFamily=Courier New;" vertex="1" parent="110">
+          <mxGeometry x="10" y="111" width="260" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="118" value="+ renderChartEstados(datos)" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;fontFamily=Courier New;" vertex="1" parent="110">
+          <mxGeometry x="10" y="131" width="260" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="119" value="+ renderChartCarreras(datos)" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;fontFamily=Courier New;" vertex="1" parent="110">
+          <mxGeometry x="10" y="151" width="260" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="120" value="+ renderChartNotas(datos)" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;fontFamily=Courier New;" vertex="1" parent="110">
+          <mxGeometry x="10" y="171" width="260" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="121" value="+ renderChartDocentes(datos)" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;fontFamily=Courier New;" vertex="1" parent="110">
+          <mxGeometry x="10" y="191" width="260" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="122" value="+ renderChartGestiones(datos)" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;fontFamily=Courier New;" vertex="1" parent="110">
+          <mxGeometry x="10" y="211" width="260" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="123" value="+ ejecutarConsulta()" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;fontFamily=Courier New;" vertex="1" parent="110">
+          <mxGeometry x="10" y="231" width="260" height="20" as="geometry"/>
+        </mxCell>
+
+        <!-- ============================================= -->
+        <!-- RELACIONES -->
+        <!-- ============================================= -->
+
+        <!-- FastAPI → ProyectoDAO (usa) -->
+        <mxCell id="200" style="endArrow=block;endFill=1;html=1;strokeWidth=2;strokeColor=#82b366;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="30" target="10">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="201" value="usa" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=12;fontColor=#82b366;fontStyle=1;" vertex="1" connectable="0" parent="200">
+          <mxGeometry x="-0.1" relative="1" as="geometry">
+            <mxPoint as="offset"/>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- ProyectoDAO → get_connection() (usa) -->
+        <mxCell id="202" style="endArrow=block;endFill=1;html=1;strokeWidth=2;strokeColor=#9673a6;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="10" target="90">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="203" value="usa" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=12;fontColor=#9673a6;fontStyle=1;" vertex="1" connectable="0" parent="202">
+          <mxGeometry x="-0.1" relative="1" as="geometry">
+            <mxPoint as="offset"/>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- get_connection() → MySQL (conecta a) -->
+        <mxCell id="204" style="endArrow=block;endFill=1;html=1;strokeWidth=2;strokeColor=#b85450;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="90" target="100">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="205" value="conecta a" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=12;fontColor=#b85450;fontStyle=1;" vertex="1" connectable="0" parent="204">
+          <mxGeometry x="-0.1" relative="1" as="geometry">
+            <mxPoint as="offset"/>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- FastAPI ← EvaluacionInput (recibe) -->
+        <mxCell id="206" style="endArrow=open;endFill=0;html=1;strokeWidth=2;strokeColor=#d6b656;dashed=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.25;entryDx=0;entryDy=0;" edge="1" parent="1" source="60" target="30">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="207" value="recibe" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=12;fontColor=#d6b656;fontStyle=1;" vertex="1" connectable="0" parent="206">
+          <mxGeometry x="-0.1" relative="1" as="geometry">
+            <mxPoint as="offset"/>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- FastAPI ← JuradoInput (recibe) -->
+        <mxCell id="208" style="endArrow=open;endFill=0;html=1;strokeWidth=2;strokeColor=#d6b656;dashed=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="70" target="30">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="209" value="recibe" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=12;fontColor=#d6b656;fontStyle=1;" vertex="1" connectable="0" parent="208">
+          <mxGeometry x="-0.1" relative="1" as="geometry">
+            <mxPoint as="offset"/>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- FastAPI ← BusquedaInput (recibe) -->
+        <mxCell id="210" style="endArrow=open;endFill=0;html=1;strokeWidth=2;strokeColor=#d6b656;dashed=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.75;entryDx=0;entryDy=0;" edge="1" parent="1" source="80" target="30">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="211" value="recibe" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=12;fontColor=#d6b656;fontStyle=1;" vertex="1" connectable="0" parent="210">
+          <mxGeometry x="-0.1" relative="1" as="geometry">
+            <mxPoint as="offset"/>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- index.html → FastAPI (fetch) -->
+        <mxCell id="212" style="endArrow=block;endFill=1;html=1;strokeWidth=2;strokeColor=#666666;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="110" target="30">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="213" value="fetch()" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=12;fontColor=#666666;fontStyle=1;" vertex="1" connectable="0" parent="212">
+          <mxGeometry x="-0.1" relative="1" as="geometry">
+            <mxPoint as="offset"/>
+          </mxGeometry>
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

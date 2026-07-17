@@ -4,7 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dashboard Académico - Timón y Pumba</title>
+    <!-- Tailwind CSS: Librería para estilos rápidos -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js: Librería para gráficos -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
         body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
@@ -16,38 +18,50 @@
 </head>
 <body class="bg-gray-50 min-h-screen">
     <div class="max-w-7xl mx-auto p-6">
+        <!-- TÍTULO -->
         <h1 class="text-3xl font-bold text-gray-800 mb-2">Sistema de Control Académico</h1>
         <p class="text-gray-500 mb-6">Base de Datos I — Universidad Del Valle | Timón y Pumba</p>
 
-        <!-- TABS -->
+        <!-- ============================================ -->
+        <!-- BARRA DE PESTAÑAS (Tabs) -->
+        <!-- Cada pestaña muestra contenido diferente -->
+        <!-- ============================================ -->
         <div class="flex gap-8 border-b border-gray-200 mb-6">
             <button class="tab-btn active py-3 px-1 text-sm uppercase tracking-wide" onclick="mostrarTab('dashboard', this)">Dashboard</button>
             <button class="tab-btn py-3 px-1 text-sm uppercase tracking-wide text-gray-500" onclick="mostrarTab('consultas', this)">Consultas SQL</button>
             <button class="tab-btn py-3 px-1 text-sm uppercase tracking-wide text-gray-500" onclick="mostrarTab('reportes', this)">Reportes</button>
             <button class="tab-btn py-3 px-1 text-sm uppercase tracking-wide text-gray-500" onclick="mostrarTab('datos', this)">Datos</button>
+            <button class="tab-btn py-3 px-1 text-sm uppercase tracking-wide text-gray-500" onclick="mostrarTab('registrar', this)">Registrar</button>
         </div>
 
-        <!-- TAB: DASHBOARD -->
+        <!-- ============================================ -->
+        <!-- PESTAÑA 1: DASHBOARD (5 gráficos) -->
+        <!-- ============================================ -->
         <div id="tab-dashboard">
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-6">
+                <!-- Gráfico 1: Estados de proyectos (Pie chart) -->
                 <div class="chart-card">
                     <h3 class="text-sm font-semibold text-gray-600 uppercase mb-3">Estados de Proyectos</h3>
                     <canvas id="chartEstados"></canvas>
                 </div>
+                <!-- Gráfico 2: Estudiantes por carrera (Pie chart) -->
                 <div class="chart-card">
                     <h3 class="text-sm font-semibold text-gray-600 uppercase mb-3">Estudiantes por Carrera</h3>
                     <canvas id="chartCarreras"></canvas>
                 </div>
+                <!-- Gráfico 3: Rangos de notas (Histograma) -->
                 <div class="chart-card">
                     <h3 class="text-sm font-semibold text-gray-600 uppercase mb-3">Distribución de Notas (Histograma)</h3>
                     <canvas id="chartNotas"></canvas>
                 </div>
             </div>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Gráfico 4: Top docentes (Bar horizontal) -->
                 <div class="chart-card">
                     <h3 class="text-sm font-semibold text-gray-600 uppercase mb-3">Top Docentes por Proyectos</h3>
                     <canvas id="chartDocentes"></canvas>
                 </div>
+                <!-- Gráfico 5: Proyectos por gestión (Stacked bar) -->
                 <div class="chart-card">
                     <h3 class="text-sm font-semibold text-gray-600 uppercase mb-3">Proyectos por Gestión</h3>
                     <canvas id="chartGestiones"></canvas>
@@ -55,10 +69,13 @@
             </div>
         </div>
 
-        <!-- TAB: CONSULTAS SQL -->
+        <!-- ============================================ -->
+        <!-- PESTAÑA 2: CONSULTAS SQL (10 consultas) -->
+        <!-- ============================================ -->
         <div id="tab-consultas" class="hidden">
             <div class="bg-white rounded-lg shadow p-6 mb-4">
                 <h2 class="text-xl font-bold text-gray-800 mb-4">10 Consultas SQL</h2>
+                <!-- Dropdown para elegir consulta -->
                 <select id="consulta-select" onchange="ejecutarConsulta()" class="w-full border border-gray-300 rounded-lg p-3 text-sm mb-4">
                     <option value="">-- Seleccionar consulta --</option>
                     <option value="1">Consulta 1: Proyectos por estado</option>
@@ -73,6 +90,7 @@
                     <option value="10">Consulta 10: Historial de acciones recientes</option>
                 </select>
             </div>
+            <!-- Tabla de resultados -->
             <div class="bg-white rounded-lg shadow overflow-x-auto">
                 <table class="min-w-full text-sm" id="tabla-consulta">
                     <thead id="head-consulta" class="bg-gray-50"></thead>
@@ -81,10 +99,13 @@
             </div>
         </div>
 
-        <!-- TAB: REPORTES -->
+        <!-- ============================================ -->
+        <!-- PESTAÑA 3: REPORTES (7 reportes) -->
+        <!-- ============================================ -->
         <div id="tab-reportes" class="hidden">
             <div class="bg-white rounded-lg shadow p-6 mb-4">
                 <h2 class="text-xl font-bold text-gray-800 mb-4">7 Reportes</h2>
+                <!-- Dropdown para elegir reporte -->
                 <select id="reporte-select" onchange="ejecutarReporte()" class="w-full border border-gray-300 rounded-lg p-3 text-sm mb-4">
                     <option value="">-- Seleccionar reporte --</option>
                     <option value="general">Reporte 1: Resumen General</option>
@@ -95,6 +116,7 @@
                     <option value="fechas">Reporte 6: Proyectos por Rango de Fechas</option>
                     <option value="detallado">Reporte 7: Detalle de Proyecto</option>
                 </select>
+                <!-- Campos extra para reporte por fechas -->
                 <div id="fechas-extra" class="hidden flex gap-4 items-center">
                     <label class="text-sm text-gray-600">Inicio:</label>
                     <input type="date" id="fecha-inicio" class="border rounded p-2 text-sm">
@@ -102,12 +124,14 @@
                     <input type="date" id="fecha-fin" class="border rounded p-2 text-sm">
                     <button onclick="ejecutarReporte()" class="bg-blue-600 text-white px-4 py-2 rounded text-sm">Buscar</button>
                 </div>
+                <!-- Campo extra para reporte detallado -->
                 <div id="detallado-extra" class="hidden">
                     <label class="text-sm text-gray-600">ID Proyecto:</label>
                     <input type="number" id="id-proyecto-det" class="border rounded p-2 text-sm w-48" min="1">
                     <button onclick="ejecutarReporte()" class="bg-blue-600 text-white px-4 py-2 rounded text-sm">Ver Detalle</button>
                 </div>
             </div>
+            <!-- Tabla de resultados -->
             <div class="bg-white rounded-lg shadow overflow-x-auto">
                 <table class="min-w-full text-sm" id="tabla-reporte">
                     <thead id="head-reporte" class="bg-gray-50"></thead>
@@ -116,10 +140,13 @@
             </div>
         </div>
 
-        <!-- TAB: DATOS -->
+        <!-- ============================================ -->
+        <!-- PESTAÑA 4: DATOS (Explorar tablas) -->
+        <!-- ============================================ -->
         <div id="tab-datos" class="hidden">
             <div class="bg-white rounded-lg shadow p-6 mb-4">
                 <h2 class="text-xl font-bold text-gray-800 mb-4">Explorar Tablas</h2>
+                <!-- Dropdown para elegir tabla -->
                 <select id="tabla-select" onchange="cargarTabla()" class="w-full border border-gray-300 rounded-lg p-3 text-sm">
                     <option value="">-- Seleccionar tabla --</option>
                     <option value="proyectos">Proyectos</option>
@@ -132,8 +159,10 @@
                     <option value="evaluaciones">Evaluaciones</option>
                     <option value="jurados">Jurados</option>
                     <option value="gestiones">Gestiones</option>
+                    <option value="user_accounts">Cuentas de Usuario</option>
                 </select>
             </div>
+            <!-- Tabla de datos -->
             <div class="bg-white rounded-lg shadow overflow-x-auto">
                 <table class="min-w-full text-sm" id="tabla-datos-tab">
                     <thead id="head-datos" class="bg-gray-50"></thead>
@@ -141,29 +170,275 @@
                 </table>
             </div>
         </div>
+
+        <!-- ============================================ -->
+        <!-- PESTAÑA 5: REGISTRAR (Formularios de alta) -->
+        <!-- ============================================ -->
+        <div id="tab-registrar" class="hidden">
+            <div class="bg-white rounded-lg shadow p-6 mb-4">
+                <h2 class="text-xl font-bold text-gray-800 mb-4">Registrar Datos</h2>
+                <p class="text-gray-500 text-sm mb-4">Seleccioná el tipo de dato que querés registrar. Los campos con * son obligatorios.</p>
+
+                <!-- Dropdown: Tipo de dato a registrar -->
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Tipo de registro *</label>
+                    <select id="tipo-registro" onchange="mostrarFormulario()" class="w-full border border-gray-300 rounded-lg p-3 text-sm">
+                        <option value="">-- Seleccionar tipo --</option>
+                        <option value="persona">Persona</option>
+                        <option value="docente">Docente</option>
+                        <option value="estudiante">Estudiante</option>
+                        <option value="proyecto">Proyecto</option>
+                        <option value="materia">Materia</option>
+                        <option value="carrera">Carrera</option>
+                    </select>
+                </div>
+
+                <!-- Mensaje de éxito/error -->
+                <div id="mensaje-registro" class="hidden mb-4 p-4 rounded-lg text-sm"></div>
+
+                <!-- ============================================ -->
+                <!-- FORMULARIO: Persona -->
+                <!-- ============================================ -->
+                <div id="form-persona" class="hidden space-y-4">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Nombre *</label>
+                            <input type="text" id="persona-nombre" class="w-full border border-gray-300 rounded-lg p-2 text-sm" placeholder="Juan">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Apellido *</label>
+                            <input type="text" id="persona-apellido" class="w-full border border-gray-300 rounded-lg p-2 text-sm" placeholder="Pérez">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Email *</label>
+                        <input type="email" id="persona-email" class="w-full border border-gray-300 rounded-lg p-2 text-sm" placeholder="juan@universidad.edu">
+                    </div>
+                </div>
+
+                <!-- ============================================ -->
+                <!-- FORMULARIO: Docente -->
+                <!-- ============================================ -->
+                <div id="form-docente" class="hidden space-y-4">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Código (Item) *</label>
+                            <input type="text" id="docente-item" class="w-full border border-gray-300 rounded-lg p-2 text-sm" placeholder="DOC-007">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Especialidad *</label>
+                            <input type="text" id="docente-especialidad" class="w-full border border-gray-300 rounded-lg p-2 text-sm" placeholder="Redes y Seguridad">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Persona asociada *</label>
+                        <select id="docente-persona" class="w-full border border-gray-300 rounded-lg p-2 text-sm">
+                            <option value="">-- Seleccionar persona --</option>
+                        </select>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Usuario (para login) *</label>
+                            <input type="text" id="docente-username" class="w-full border border-gray-300 rounded-lg p-2 text-sm" placeholder="turing.alan">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Contraseña *</label>
+                            <input type="password" id="docente-password" class="w-full border border-gray-300 rounded-lg p-2 text-sm" placeholder="Mínimo 4 caracteres">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ============================================ -->
+                <!-- FORMULARIO: Estudiante -->
+                <!-- ============================================ -->
+                <div id="form-estudiante" class="hidden space-y-4">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Registro *</label>
+                            <input type="text" id="estudiante-registro" class="w-full border border-gray-300 rounded-lg p-2 text-sm" placeholder="REG-1014">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Persona asociada *</label>
+                            <select id="estudiante-persona" class="w-full border border-gray-300 rounded-lg p-2 text-sm">
+                                <option value="">-- Seleccionar persona --</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Carrera *</label>
+                            <select id="estudiante-carrera" class="w-full border border-gray-300 rounded-lg p-2 text-sm">
+                                <option value="">-- Seleccionar carrera --</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Proyecto (opcional)</label>
+                            <select id="estudiante-proyecto" class="w-full border border-gray-300 rounded-lg p-2 text-sm">
+                                <option value="">-- Sin proyecto --</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Usuario (para login) *</label>
+                            <input type="text" id="estudiante-username" class="w-full border border-gray-300 rounded-lg p-2 text-sm" placeholder="perez.juan">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Contraseña *</label>
+                            <input type="password" id="estudiante-password" class="w-full border border-gray-300 rounded-lg p-2 text-sm" placeholder="Mínimo 4 caracteres">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ============================================ -->
+                <!-- FORMULARIO: Proyecto -->
+                <!-- ============================================ -->
+                <div id="form-proyecto" class="hidden space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Título *</label>
+                        <input type="text" id="proyecto-titulo" class="w-full border border-gray-300 rounded-lg p-2 text-sm" placeholder="Nombre del proyecto">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Descripción</label>
+                        <textarea id="proyecto-descripcion" class="w-full border border-gray-300 rounded-lg p-2 text-sm" rows="2" placeholder="Descripción del proyecto"></textarea>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Tutor (Docente) *</label>
+                            <select id="proyecto-tutor" class="w-full border border-gray-300 rounded-lg p-2 text-sm">
+                                <option value="">-- Seleccionar tutor --</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Estado</label>
+                            <select id="proyecto-estado" class="w-full border border-gray-300 rounded-lg p-2 text-sm">
+                                <option value="Propuesta">Propuesta</option>
+                                <option value="En Desarrollo">En Desarrollo</option>
+                                <option value="Evaluado">Evaluado</option>
+                                <option value="Aprobado">Aprobado</option>
+                                <option value="Rechazado">Rechazado</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Materia</label>
+                            <select id="proyecto-materia" class="w-full border border-gray-300 rounded-lg p-2 text-sm">
+                                <option value="">-- Sin materia --</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Gestión *</label>
+                            <select id="proyecto-gestion" class="w-full border border-gray-300 rounded-lg p-2 text-sm">
+                                <option value="">-- Seleccionar gestión --</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Clasificación</label>
+                            <select id="proyecto-clasificacion" class="w-full border border-gray-300 rounded-lg p-2 text-sm">
+                                <option value="">-- Sin clasificación --</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ============================================ -->
+                <!-- FORMULARIO: Materia -->
+                <!-- ============================================ -->
+                <div id="form-materia" class="hidden space-y-4">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Nombre *</label>
+                            <input type="text" id="materia-nombre" class="w-full border border-gray-300 rounded-lg p-2 text-sm" placeholder="Nombre de la materia">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Sigla *</label>
+                            <input type="text" id="materia-sigla" class="w-full border border-gray-300 rounded-lg p-2 text-sm" placeholder="BD-101">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Carrera *</label>
+                        <select id="materia-carrera" class="w-full border border-gray-300 rounded-lg p-2 text-sm">
+                            <option value="">-- Seleccionar carrera --</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- ============================================ -->
+                <!-- FORMULARIO: Carrera -->
+                <!-- ============================================ -->
+                <div id="form-carrera" class="hidden space-y-4">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Nombre *</label>
+                            <input type="text" id="carrera-nombre" class="w-full border border-gray-300 rounded-lg p-2 text-sm" placeholder="Ingeniería en Sistemas">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700">Sigla *</label>
+                            <input type="text" id="carrera-sigla" class="w-full border border-gray-300 rounded-lg p-2 text-sm" placeholder="IS">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Facultad *</label>
+                        <select id="carrera-facultad" class="w-full border border-gray-300 rounded-lg p-2 text-sm">
+                            <option value="">-- Seleccionar facultad --</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Botón de registro -->
+                <div id="btn-registrar-container" class="hidden mt-6">
+                    <button onclick="registrar()" class="bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-6 rounded-lg text-sm transition">
+                        Registrar
+                    </button>
+                    <button onclick="limpiarFormulario()" class="bg-gray-400 hover:bg-gray-500 text-white font-bold py-2 px-6 rounded-lg text-sm transition ml-2">
+                        Limpiar
+                    </button>
+                </div>
+            </div>
+        </div>
     </div>
 
+    <!-- ============================================ -->
+    <!-- JAVASCRIPT: Lógica de la aplicación -->
+    <!-- ============================================ -->
     <script>
+    // URL base del backend
     const BASE = 'http://127.0.0.1:8000';
+    // Almacena los gráficos para poder destruirlos y recrearlos
     let charts = {};
 
+    // ============================================
+    // FUNCIONES DE PESTAÑAS (Tabs)
+    // ============================================
+
+    // Muestra la pestaña seleccionada y oculta las demás
     function mostrarTab(tab, btn) {
-        ['dashboard','consultas','reportes','datos'].forEach(t => {
+        ['dashboard','consultas','reportes','datos','registrar'].forEach(t => {
             document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
         });
+        // Actualiza estilo del botón activo
         document.querySelectorAll('.tab-btn').forEach(b => {
             b.classList.remove('active');
             b.classList.add('text-gray-500');
         });
         btn.classList.add('active');
         btn.classList.remove('text-gray-500');
+        // Si entra a "Registrar", carga los dropdowns
+        if (tab === 'registrar') cargarListasParaRegistro();
     }
 
+    // ============================================
+    // DASHBOARD: Carga los 5 gráficos
+    // ============================================
+
+    // Pide datos al backend y dibuja los gráficos
     async function cargarDashboard() {
         try {
             const res = await fetch(BASE + '/api/estadisticas');
             const data = await res.json();
             if (data.error) { console.error(data.error); return; }
+            // Llama a cada función de renderizado
             renderChartEstados(data.estado_proyectos);
             renderChartCarreras(data.carrera_estudiantes);
             renderChartNotas(data.rangos_notas);
@@ -172,6 +447,7 @@
         } catch(e) { console.error('Error cargando dashboard:', e); }
     }
 
+    // Gráfico 1: Pie chart de estados
     function renderChartEstados(datos) {
         const ctx = document.getElementById('chartEstados').getContext('2d');
         if (charts.estados) charts.estados.destroy();
@@ -186,6 +462,7 @@
         });
     }
 
+    // Gráfico 2: Pie chart de carreras
     function renderChartCarreras(datos) {
         const ctx = document.getElementById('chartCarreras').getContext('2d');
         if (charts.carreras) charts.carreras.destroy();
@@ -200,6 +477,7 @@
         });
     }
 
+    // Gráfico 3: Bar chart de notas
     function renderChartNotas(datos) {
         const ctx = document.getElementById('chartNotas').getContext('2d');
         if (charts.notas) charts.notas.destroy();
@@ -214,6 +492,7 @@
         });
     }
 
+    // Gráfico 4: Bar horizontal de docentes
     function renderChartDocentes(datos) {
         const ctx = document.getElementById('chartDocentes').getContext('2d');
         if (charts.docentes) charts.docentes.destroy();
@@ -228,6 +507,7 @@
         });
     }
 
+    // Gráfico 5: Stacked bar de gestiones
     function renderChartGestiones(datos) {
         const ctx = document.getElementById('chartGestiones').getContext('2d');
         if (charts.gestiones) charts.gestiones.destroy();
@@ -246,6 +526,10 @@
         });
     }
 
+    // ============================================
+    // CONSULTAS SQL: Mapea consulta → endpoint
+    // ============================================
+
     const consultasEndpoints = {
         '1': '/api/reporte-general',
         '2': '/api/reporte-agrupado',
@@ -259,6 +543,7 @@
         '10': '/api/historial'
     };
 
+    // Ejecuta la consulta seleccionada y muestra resultados en tabla
     async function ejecutarConsulta() {
         const num = document.getElementById('consulta-select').value;
         if (!num) return;
@@ -274,17 +559,24 @@
                 tbody.innerHTML = '<tr><td class="p-4 text-center text-gray-400">Sin resultados</td></tr>';
                 return;
             }
+            // Genera encabezados y filas de la tabla
             const cols = Object.keys(datos[0]);
             thead.innerHTML = '<tr>' + cols.map(c => '<th class="px-4 py-3 text-left text-xs font-semibold text-gray-600 uppercase bg-gray-50">' + c.replace(/_/g,' ') + '</th>').join('') + '</tr>';
             tbody.innerHTML = datos.map(row => '<tr class="hover:bg-gray-50">' + cols.map(c => '<td class="px-4 py-3 border-b border-gray-100 text-sm">' + (row[c] ?? '-') + '</td>').join('') + '</tr>').join('');
         } catch(e) { tbody.innerHTML = '<tr><td class="p-4 text-red-500">Error: ' + e.message + '</td></tr>'; }
     }
 
+    // ============================================
+    // REPORTES: Ejecuta el reporte seleccionado
+    // ============================================
+
     async function ejecutarReporte() {
         const tipo = document.getElementById('reporte-select').value;
+        // Muestra/oculta campos extra según el reporte
         document.getElementById('fechas-extra').classList.toggle('hidden', tipo !== 'fechas');
         document.getElementById('detallado-extra').classList.toggle('hidden', tipo !== 'detallado');
         if (!tipo) return;
+        // Construye la URL según el tipo de reporte
         let url = BASE;
         if (tipo === 'general') url += '/api/reporte-general';
         else if (tipo === 'agrupado') url += '/api/reporte-agrupado';
@@ -320,6 +612,11 @@
         } catch(e) { tbody.innerHTML = '<tr><td class="p-4 text-red-500">Error: ' + e.message + '</td></tr>'; }
     }
 
+    // ============================================
+    // DATOS: Explorar tablas
+    // ============================================
+
+    // Carga todos los registros de una tabla
     async function cargarTabla() {
         const tabla = document.getElementById('tabla-select').value;
         if (!tabla) return;
@@ -341,6 +638,185 @@
         } catch(e) { tbody.innerHTML = '<tr><td class="p-4 text-red-500">Error: ' + e.message + '</td></tr>'; }
     }
 
+    // ============================================
+    // REGISTRAR: Formularios y envío de datos
+    // ============================================
+
+    // Carga las listas para los dropdowns de registro
+    async function cargarListasParaRegistro() {
+        try {
+            // Carga personas
+            const personas = await (await fetch(BASE + '/api/listas/personas')).json();
+            const options = '<option value="">-- Seleccionar persona --</option>' +
+                personas.data.map(p => `<option value="${p.id_persona}">${p.apellido}, ${p.nombre}</option>`).join('');
+            document.getElementById('docente-persona').innerHTML = options;
+            document.getElementById('estudiante-persona').innerHTML = options;
+
+            // Carga carreras
+            const carreras = await (await fetch(BASE + '/api/listas/carreras')).json();
+            const optionsCarreras = '<option value="">-- Seleccionar carrera --</option>' +
+                carreras.data.map(c => `<option value="${c.id_carrera}">${c.nombre} (${c.sigla})</option>`).join('');
+            document.getElementById('estudiante-carrera').innerHTML = optionsCarreras;
+            document.getElementById('materia-carrera').innerHTML = optionsCarreras;
+
+            // Carga proyectos
+            const proyectos = await (await fetch(BASE + '/api/listas/proyectos')).json();
+            const optionsProyectos = '<option value="">-- Sin proyecto --</option>' +
+                proyectos.data.map(p => `<option value="${p.id_proyecto}">${p.titulo}</option>`).join('');
+            document.getElementById('estudiante-proyecto').innerHTML = optionsProyectos;
+            document.getElementById('proyecto-tutor').innerHTML =
+                '<option value="">-- Seleccionar tutor --</option>' +
+                (await (await fetch(BASE + '/api/listas/docentes')).json()).data.map(d => `<option value="${d.id_docente}">${d.nombre_completo}</option>`).join('');
+
+            // Carga materias
+            const materias = await (await fetch(BASE + '/api/listas/materias')).json();
+            document.getElementById('proyecto-materia').innerHTML =
+                '<option value="">-- Sin materia --</option>' +
+                materias.data.map(m => `<option value="${m.id_materia}">${m.nombre} (${m.sigla})</option>`).join('');
+
+            // Carga gestiones
+            const gestiones = await (await fetch(BASE + '/api/listas/gestiones')).json();
+            document.getElementById('proyecto-gestion').innerHTML =
+                '<option value="">-- Seleccionar gestión --</option>' +
+                gestiones.data.map(g => `<option value="${g.id_gestion}">${g.anio}</option>`).join('');
+
+            // Carga clasificaciones
+            const clasif = await (await fetch(BASE + '/api/listas/clasificaciones')).json();
+            document.getElementById('proyecto-clasificacion').innerHTML =
+                '<option value="">-- Sin clasificación --</option>' +
+                clasif.data.map(c => `<option value="${c.id_clasificacion}">${c.nombre}</option>`).join('');
+
+            // Carga facultades
+            const facultades = await (await fetch(BASE + '/api/listas/facultades')).json();
+            document.getElementById('carrera-facultad').innerHTML =
+                '<option value="">-- Seleccionar facultad --</option>' +
+                facultades.data.map(f => `<option value="${f.id_facultad}">${f.nombre} (${f.sigla})</option>`).join('');
+
+        } catch(e) { console.error('Error cargando listas:', e); }
+    }
+
+    // Muestra el formulario según el tipo seleccionado
+    function mostrarFormulario() {
+        const tipo = document.getElementById('tipo-registro').value;
+        // Oculta todos los formularios
+        ['persona','docente','estudiante','proyecto','materia','carrera'].forEach(t => {
+            document.getElementById('form-' + t).classList.add('hidden');
+        });
+        // Oculta botón y mensaje
+        document.getElementById('btn-registrar-container').classList.add('hidden');
+        document.getElementById('mensaje-registro').classList.add('hidden');
+        // Muestra el formulario seleccionado
+        if (tipo) {
+            document.getElementById('form-' + tipo).classList.remove('hidden');
+            document.getElementById('btn-registrar-container').classList.remove('hidden');
+        }
+    }
+
+    // Registra el dato según el tipo seleccionado
+    async function registrar() {
+        const tipo = document.getElementById('tipo-registro').value;
+        if (!tipo) return;
+        let url = BASE + '/api/registrar/' + tipo;
+        let body = {};
+        // Construye el body según el tipo
+        if (tipo === 'persona') {
+            body = {
+                nombre: document.getElementById('persona-nombre').value,
+                apellido: document.getElementById('persona-apellido').value,
+                email: document.getElementById('persona-email').value
+            };
+        } else if (tipo === 'docente') {
+            body = {
+                item: document.getElementById('docente-item').value,
+                id_persona: parseInt(document.getElementById('docente-persona').value),
+                especialidad: document.getElementById('docente-especialidad').value,
+                username: document.getElementById('docente-username').value,
+                password: document.getElementById('docente-password').value
+            };
+        } else if (tipo === 'estudiante') {
+            const proyectoVal = document.getElementById('estudiante-proyecto').value;
+            body = {
+                registro: document.getElementById('estudiante-registro').value,
+                id_persona: parseInt(document.getElementById('estudiante-persona').value),
+                id_carrera: parseInt(document.getElementById('estudiante-carrera').value),
+                id_proyecto: proyectoVal ? parseInt(proyectoVal) : null,
+                username: document.getElementById('estudiante-username').value,
+                password: document.getElementById('estudiante-password').value
+            };
+        } else if (tipo === 'proyecto') {
+            body = {
+                titulo: document.getElementById('proyecto-titulo').value,
+                descripcion: document.getElementById('proyecto-descripcion').value,
+                id_tutor: parseInt(document.getElementById('proyecto-tutor').value),
+                estado: document.getElementById('proyecto-estado').value,
+                id_materia: parseInt(document.getElementById('proyecto-materia').value) || null,
+                id_gestion: parseInt(document.getElementById('proyecto-gestion').value),
+                id_clasificacion: parseInt(document.getElementById('proyecto-clasificacion').value) || null
+            };
+        } else if (tipo === 'materia') {
+            body = {
+                nombre: document.getElementById('materia-nombre').value,
+                sigla: document.getElementById('materia-sigla').value,
+                id_carrera: parseInt(document.getElementById('materia-carrera').value)
+            };
+        } else if (tipo === 'carrera') {
+            body = {
+                nombre: document.getElementById('carrera-nombre').value,
+                sigla: document.getElementById('carrera-sigla').value,
+                id_facultad: parseInt(document.getElementById('carrera-facultad').value)
+            };
+        }
+        // Muestra mensaje de carga
+        mostrarMensaje(' Registrando...', 'bg-blue-100 text-blue-800');
+        try {
+            // Envía los datos al backend
+            const res = await fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(body)
+            });
+            const json = await res.json();
+            if (res.ok) {
+                mostrarMensaje(' ' + json.mensaje, 'bg-green-100 text-green-800');
+                limpiarFormulario();
+            } else {
+                mostrarMensaje(' Error: ' + json.detail, 'bg-red-100 text-red-800');
+            }
+        } catch(e) {
+            mostrarMensaje(' Error de conexión: ' + e.message, 'bg-red-100 text-red-800');
+        }
+    }
+
+    // Muestra un mensaje de éxito o error
+    function mostrarMensaje(texto, clase) {
+        const div = document.getElementById('mensaje-registro');
+        div.textContent = texto;
+        div.className = 'mb-4 p-4 rounded-lg text-sm ' + clase;
+        div.classList.remove('hidden');
+    }
+
+    // Limpia todos los campos del formulario
+    function limpiarFormulario() {
+         ['persona-nombre','persona-apellido','persona-email',
+          'docente-item','docente-especialidad','docente-username','docente-password',
+          'estudiante-registro','estudiante-username','estudiante-password',
+          'proyecto-titulo','proyecto-descripcion',
+          'materia-nombre','materia-sigla',
+          'carrera-nombre','carrera-sigla'].forEach(id => {
+            document.getElementById(id).value = '';
+        });
+        ['docente-persona','estudiante-persona','estudiante-carrera','estudiante-proyecto',
+         'proyecto-tutor','proyecto-materia','proyecto-gestion','proyecto-clasificacion',
+         'materia-carrera','carrera-facultad'].forEach(id => {
+            document.getElementById(id).selectedIndex = 0;
+        });
+    }
+
+    // ============================================
+    // INICIALIZACIÓN
+    // ============================================
+
+    // Cuando carga la página, ejecuta el dashboard
     window.onload = () => { cargarDashboard(); };
     </script>
 </body>
